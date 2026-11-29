@@ -347,6 +347,7 @@ const messages = {
     nextVerb: 'Следующий глагол',
     verbCompleted: 'Глагол пройден.',
     allCorrect: 'Всё верно.',
+    conjugationCorrect: 'Спряжение выбрано верно.',
     chooseAnother: 'Выберите другой вариант.',
     fixFields: count => `Исправьте отмеченные поля (${count}).`,
     fillRemaining: 'Заполните оставшиеся поля.',
@@ -408,6 +409,7 @@ const messages = {
     nextVerb: 'Next verb',
     verbCompleted: 'Verb completed.',
     allCorrect: 'All correct.',
+    conjugationCorrect: 'Correct conjugation.',
     chooseAnother: 'Choose a different option.',
     fixFields: count => `Correct the highlighted answers (${count}).`,
     fillRemaining: 'Fill in the remaining fields.',
@@ -469,6 +471,7 @@ const messages = {
     nextVerb: 'Następny czasownik',
     verbCompleted: 'Czasownik zaliczony.',
     allCorrect: 'Wszystkie odpowiedzi są poprawne.',
+    conjugationCorrect: 'Wybrano poprawną koniugację.',
     chooseAnother: 'Wybierz inną opcję.',
     fixFields: count => `Popraw zaznaczone odpowiedzi (${count}).`,
     fillRemaining: 'Uzupełnij pozostałe pola.',
@@ -668,19 +671,17 @@ function newDraft(previous) {
   };
 }
 
-function openNextStage(draft) {
-  const tense = draft.tenses[draft.step];
-  const rowCount = answerRows(verbById.get(draft.id), tense).length;
-  Object.assign(draft, {
-    step: draft.step + 1, solved: false, checked: 0,
-    values: Array(rowCount).fill(''), results: Array(rowCount).fill(''), lastWrongAnswers: [],
-  });
-}
-
 function advanceExercise() {
   const draft = state.draft;
   if (draft.step === draft.tenses.length) newDraft(draft.id);
-  else openNextStage(draft);
+  else {
+    const tense = draft.tenses[draft.step];
+    const rowCount = answerRows(verbById.get(draft.id), tense).length;
+    Object.assign(draft, {
+      step: draft.step + 1, solved: false, checked: 0,
+      values: Array(rowCount).fill(''), results: Array(rowCount).fill(''), lastWrongAnswers: [],
+    });
+  }
   render();
   if (state.draft.step === 0) byId('lemma').focus();
   else body.querySelector('input').focus();
@@ -712,10 +713,10 @@ function showConjugation(verb, draft) {
   for (const [value, label] of Object.entries(conjugations)) {
     const choice = element('label', 'choice');
     const radio = element('input');
-    Object.assign(radio, { type: 'radio', name: 'conjugation', value, checked: draft.values[0] === value });
-    if (radio.checked && draft.results[0] === 'wrong') {
-      choice.dataset.result = 'wrong';
-      radio.setAttribute('aria-invalid', 'true');
+    Object.assign(radio, { type: 'radio', name: 'conjugation', value, checked: draft.values[0] === value, disabled: draft.solved });
+    if (radio.checked && draft.results[0]) {
+      choice.dataset.result = draft.results[0];
+      radio.setAttribute('aria-invalid', String(draft.results[0] === 'wrong'));
     }
     choice.append(radio, element('span', '', label ?? t('irregular')));
     options.append(choice);
@@ -773,12 +774,13 @@ function showTense(verb, draft, tense) {
 function renderControls() {
   const draft = state.draft;
   const last = draft.step === draft.tenses.length;
-  action.hidden = draft.step === 0;
+  action.hidden = draft.step === 0 && !draft.solved;
   action.textContent = t(draft.solved ? (last ? 'nextVerb' : 'continue') : 'check');
   const wrong = draft.results.filter(result => result === 'wrong').length;
   if (draft.solved) {
     feedback.dataset.result = 'right';
-    feedback.textContent = t(last ? 'verbCompleted' : 'allCorrect');
+    const message = draft.step === 0 ? 'conjugationCorrect' : (last ? 'verbCompleted' : 'allCorrect');
+    feedback.textContent = t(message);
   } else if (draft.checked && wrong) {
     feedback.dataset.result = 'wrong';
     feedback.textContent = draft.step === 0 ? t('chooseAnother') : t('fixFields', wrong);
@@ -912,16 +914,14 @@ form.addEventListener('input', event => {
   if (draft.solved || !event.target.matches('input')) return;
   if (draft.step === 0) {
     const choice = event.target;
-    if (choice.value === verbById.get(draft.id).conjugation) {
-      advanceExercise();
-      return;
-    }
+    draft.solved = choice.value === verbById.get(draft.id).conjugation;
     draft.values = [choice.value];
-    draft.results = ['wrong'];
+    draft.results = [draft.solved ? 'right' : 'wrong'];
     draft.checked += 1;
     for (const radio of body.querySelectorAll('input[type="radio"]')) {
-      radio.closest('.choice').dataset.result = radio === choice ? 'wrong' : '';
-      if (radio === choice) radio.setAttribute('aria-invalid', 'true');
+      radio.disabled = draft.solved;
+      radio.closest('.choice').dataset.result = radio === choice ? draft.results[0] : '';
+      if (radio === choice) radio.setAttribute('aria-invalid', String(!draft.solved));
       else radio.removeAttribute('aria-invalid');
     }
     recordRoundResult(state.history, draft);
@@ -934,6 +934,7 @@ form.addEventListener('input', event => {
   }
   renderControls();
   saveState();
+  if (draft.solved) action.focus();
 });
 
 form.addEventListener('keydown', event => {
@@ -964,11 +965,11 @@ form.addEventListener('keydown', event => {
 form.addEventListener('submit', event => {
   event.preventDefault();
   const draft = state.draft;
-  if (draft.step === 0) return;
   if (draft.solved) {
     advanceExercise();
     return;
   }
+  if (draft.step === 0) return;
 
   const verb = verbById.get(draft.id);
   const fields = [...body.querySelectorAll('input[type="text"]')];
@@ -1003,7 +1004,6 @@ form.addEventListener('submit', event => {
 for (const input of settingsFields.querySelectorAll('input')) input.checked = state.selected.includes(input.value);
 tabAutofill.checked = state.tabAutofill;
 if (!state.draft) newDraft();
-else if (state.draft.step === 0 && state.draft.solved) openNextStage(state.draft);
 renderLanguage();
 render();
 saveState();
