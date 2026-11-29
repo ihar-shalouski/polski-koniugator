@@ -97,6 +97,12 @@ input[type="text"] { width: 100%; min-height: 38px; border: 1px solid #a9baaa; b
 .exercise-footer { display: flex; align-items: center; justify-content: flex-end; gap: 14px; border-top: 1px solid var(--line); padding: 14px 30px; min-height: 74px; }
 .exercise-footer:has(#action[hidden]) { min-height: 0; }
 .exercise-footer:has(#action[hidden]):has(#feedback:empty) { border: 0; padding: 0; }
+.exercise-footer:has(#past-autofill:not([hidden])) { flex-wrap: wrap; }
+.exercise-footer:has(#past-autofill:not([hidden])) #feedback:not(:empty) { order: -1; flex-basis: 100%; }
+#past-autofill { width: 44px; margin-inline-end: auto; padding: 0; border: 1px solid #a9baaa; background: transparent; color: var(--green); }
+#past-autofill:not([hidden]) { display: grid; place-items: center; }
+#past-autofill:enabled:hover { background: #eaf6e8; }
+#past-autofill:disabled { opacity: .45; }
 #feedback { flex: 1; font-weight: 600; line-height: 1.35; }
 button { background: var(--green); color: white; border: 0; border-radius: 9px; padding: 10px 17px; min-height: 44px; font-weight: 700; cursor: pointer; }
 button:hover { background: #0e3b2a; }
@@ -155,7 +161,7 @@ summary { cursor: pointer; font-weight: 650; }
   .answer-row { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); }
   .exercise-header, .exercise-body, .exercise-footer { padding-inline: 15px; }
   .exercise-footer { flex-wrap: wrap; }
-  #feedback:not(:empty) { flex-basis: 100%; }
+  #feedback:not(:empty) { order: -1; flex-basis: 100%; }
 }
 @media (max-width: 360px) {
   .brand-mark { display: none; }
@@ -207,6 +213,11 @@ summary { cursor: pointer; font-weight: 650; }
       <form id="exercise-form" novalidate>
         <div class="exercise-body" id="exercise-body"></div>
         <div class="exercise-footer">
+          <button id="past-autofill" type="button" hidden data-i18n-aria-label="pastAutofill">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6l8 6-8 6V6zm10 0 8 6-8 6V6z"/>
+            </svg>
+          </button>
           <div id="feedback" role="status" aria-live="polite"></div>
           <button id="action" type="submit"></button>
         </div>
@@ -328,6 +339,7 @@ const messages = {
     present: 'Настоящее время',
     past: 'Прошедшее время',
     tabAutofill: 'Подстановка по Tab',
+    pastAutofill: 'Заполнить прошедшее по форме ja мужского рода',
     steps: 'Этапы задания',
     conjugation: 'Спряжение',
     chooseConjugation: 'Выберите спряжение',
@@ -390,6 +402,7 @@ const messages = {
     present: 'Present tense',
     past: 'Past tense',
     tabAutofill: 'Autofill with Tab',
+    pastAutofill: 'Autofill past forms from masculine ja',
     steps: 'Exercise steps',
     conjugation: 'Conjugation',
     chooseConjugation: 'Choose a conjugation',
@@ -452,6 +465,7 @@ const messages = {
     present: 'Czas teraźniejszy',
     past: 'Czas przeszły',
     tabAutofill: 'Uzupełnianie klawiszem Tab',
+    pastAutofill: 'Uzupełnij czas przeszły na podstawie formy ja w rodzaju męskim',
     steps: 'Etapy ćwiczenia',
     conjugation: 'Koniugacja',
     chooseConjugation: 'Wybierz koniugację',
@@ -511,11 +525,13 @@ const verbs = JSON.parse(document.getElementById('verb-database').textContent);
 const verbById = new Map(verbs.map(verb => [verb.id, verb]));
 const storageKey = 'pverbs.progress.v1';
 const tabPersonSources = { ty: 'ja', third: 'ja', wy: 'my' };
+const pastAutofillEndings = ['łam', 'łeś', 'łaś', 'ł', 'ła', 'ło', 'liśmy', 'łyśmy', 'liście', 'łyście', 'li', 'ły'];
 const byId = id => document.getElementById(id);
 const form = byId('exercise-form');
 const body = byId('exercise-body');
 const feedback = byId('feedback');
 const action = byId('action');
+const pastAutofill = byId('past-autofill');
 const settingsFields = byId('settings-fields');
 const languagePicker = byId('interface-language');
 const languageToggle = languagePicker.querySelector('summary');
@@ -642,6 +658,7 @@ function renderLanguage() {
     if (active) languageToggle.setAttribute('aria-label', `${t('language')} · ${button.getAttribute('aria-label')}`);
   }
   currentFlag.dataset.flag = state.language;
+  pastAutofill.title = t('pastAutofill');
   settingsStatus.textContent = settingsMessage ? t(settingsMessage) : '';
   exportStatus.textContent = exportMessage ? t(exportMessage) : '';
   renderStorageNote();
@@ -734,6 +751,19 @@ function setRowResult(row, result) {
   else input.removeAttribute('aria-invalid');
 }
 
+function updateAnswer(input) {
+  const draft = state.draft;
+  const index = Number(input.name.slice('answer-'.length));
+  draft.values[index] = input.value;
+  draft.results[index] = '';
+  setRowResult(input.closest('.answer-row'), '');
+}
+
+function pastAutofillStem(draft) {
+  const answer = draft.values[0]?.trim() ?? '';
+  return answer.endsWith('łem') ? answer.slice(0, -3) : null;
+}
+
 function showTense(verb, draft, tense) {
   const group = element('fieldset');
   group.append(element('legend', '', stepTitle(verb, tense)));
@@ -775,6 +805,9 @@ function showTense(verb, draft, tense) {
 function renderControls() {
   const draft = state.draft;
   const last = draft.step === draft.tenses.length;
+  pastAutofill.hidden = draft.tenses[draft.step - 1] !== 'past' || draft.solved;
+  pastAutofill.disabled = pastAutofill.hidden || pastAutofillStem(draft) === null
+    || pastAutofillEndings.every((_, index) => draft.values[index + 1]?.trim());
   action.hidden = draft.step === 0 && !draft.solved;
   action.textContent = t(draft.solved ? (last ? 'nextVerb' : 'continue') : 'check');
   const wrong = draft.results.filter(result => result === 'wrong').length;
@@ -928,14 +961,28 @@ form.addEventListener('input', event => {
     recordRoundResult(state.history, draft);
     renderProgress();
   } else {
-    const index = Number(event.target.name.slice('answer-'.length));
-    draft.values[index] = event.target.value;
-    draft.results[index] = '';
-    setRowResult(event.target.closest('.answer-row'), '');
+    updateAnswer(event.target);
   }
   renderControls();
   saveState();
   if (draft.solved) action.focus();
+});
+
+pastAutofill.addEventListener('click', () => {
+  const stem = pastAutofillStem(state.draft);
+  if (stem === null || pastAutofill.disabled) return;
+
+  const [, ...fields] = body.querySelectorAll('input[type="text"]');
+  let firstFilled;
+  fields.forEach((input, index) => {
+    if (input.value.trim()) return;
+    input.value = stem + pastAutofillEndings[index];
+    updateAnswer(input);
+    firstFilled ??= input;
+  });
+  renderControls();
+  saveState();
+  firstFilled?.focus();
 });
 
 form.addEventListener('keydown', event => {
@@ -945,22 +992,15 @@ form.addEventListener('keydown', event => {
 
   const fields = [...body.querySelectorAll('input[data-person]')];
   const next = fields[fields.indexOf(current) + 1];
-  if (!next) return;
+  if (!next || next.value !== '') return;
   const nextPerson = next.dataset.person;
   const sourcePerson = nextPerson === current.dataset.person ? nextPerson : tabPersonSources[nextPerson];
   const source = fields.find(field => field.dataset.person === sourcePerson);
   if (!source?.value.trim()) return;
 
-  const targets = [next];
-  if (current.dataset.person === 'my' && nextPerson === 'my') {
-    targets.push(fields.find(field => field.dataset.person === 'wy'));
-  }
-  for (const target of targets) {
-    if (!target || target.value !== '') continue;
-    target.value = source.value;
-    target.setSelectionRange(target.value.length, target.value.length);
-    target.dispatchEvent(new Event('input', { bubbles: true }));
-  }
+  next.value = source.value;
+  next.setSelectionRange(next.value.length, next.value.length);
+  next.dispatchEvent(new Event('input', { bubbles: true }));
 });
 
 form.addEventListener('submit', event => {
