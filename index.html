@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ćwicz odmianę polskich czasowników w prostych formach osobowych i w czasie przeszłym.">
+  <title>Polskie czasowniki</title>
+  <style>:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #18281f;
+  background: #f2f5ed;
+  --ink: #18281f;
+  --muted: #506257;
+  --line: #dce5d9;
+  --green: #174d37;
+  --red: #a02735;
+  --good: #216443;
+  --paper: #fefffc;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.topbar { background: #183e2e; color: #fff; }
+.topbar-inner, .layout { max-width: 1140px; margin-inline: auto; }
+.topbar-inner { min-height: 70px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.brand { display: flex; align-items: center; min-width: 0; gap: 11px; font-size: 1.1rem; font-weight: 700; letter-spacing: .015em; overflow-wrap: anywhere; }
+.brand-mark { display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding-bottom: 3px; border-radius: 10px; background: #d7ebad; color: #173927; font: bold 26px Georgia, serif; }
+.topbar-controls { display: flex; align-items: center; flex: none; gap: 8px; }
+.language-picker { position: relative; }
+.topbar-controls summary, .language-options button, #storage-help-toggle { border: 1px solid #ffffff35; border-radius: 9px; background: transparent; color: inherit; }
+.topbar-controls summary { height: 48px; padding: 0; list-style: none; }
+.topbar-controls summary::-webkit-details-marker { display: none; }
+.topbar-controls summary:hover, .topbar-controls details[open] > summary, .language-options button:hover, #storage-help-toggle:hover { background: #ffffff1a; }
+.language-picker > summary { display: flex; align-items: center; gap: 8px; padding-inline: 9px; }
+.language-picker > summary::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.language-picker[open] > summary::after { transform: translateY(1px) rotate(225deg); }
+.language-options { position: absolute; z-index: 2; top: calc(100% + 8px); inset-inline: 0; display: grid; gap: 4px; padding: 4px; border: 1px solid #ffffff35; border-radius: 10px; background: #183e2e; }
+.language-options button { display: grid; place-items: center; min-height: 40px; padding: 0; }
+.language-picker button[aria-pressed="true"] { border-color: #d7ebad; background: #ffffff26; }
+.flag { display: block; width: 24px; border-radius: 2px; box-shadow: 0 0 0 1px #0003; }
+.flag[data-flag="pl"] { aspect-ratio: 8 / 5; background: linear-gradient(#fff 50%, #dc143c 50%); }
+.flag[data-flag="ru"] { aspect-ratio: 3 / 2; background: linear-gradient(#fff 33.33%, #0036a7 33.33% 66.67%, #d52b1e 66.67%); }
+.flag[data-flag="en"] {
+  aspect-ratio: 2 / 1;
+  background:
+    linear-gradient(#c8102e, #c8102e) center / 100% 20% no-repeat,
+    linear-gradient(#c8102e, #c8102e) center / 10% 100% no-repeat,
+    linear-gradient(#fff, #fff) center / 100% 33.33% no-repeat,
+    linear-gradient(#fff, #fff) center / 16.67% 100% no-repeat,
+    linear-gradient(26.565deg, transparent 46%, #c8102e 46% 51%, transparent 51%),
+    linear-gradient(-26.565deg, transparent 49%, #c8102e 49% 54%, transparent 54%),
+    linear-gradient(26.565deg, transparent 44%, #fff 44% 56%, transparent 56%),
+    linear-gradient(-26.565deg, transparent 44%, #fff 44% 56%, transparent 56%),
+    #012169;
+}
+.settings > summary, #storage-help-toggle { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; }
+.settings-icon { display: block; }
+#storage-help-toggle span { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 1rem; line-height: 1; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 276px; align-items: start; gap: 24px; padding: 36px 28px 52px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 9px 24px #203d2010; }
+.exercise-header { background: #e9f0dd; padding: 24px 30px 19px; border-bottom: 1px solid var(--line); }
+.eyebrow { color: var(--green); font-size: .92rem; font-weight: 650; }
+h1 { font: 500 clamp(2.3rem, 6vw, 4rem)/1.08 Georgia, "Times New Roman", serif; letter-spacing: -.035em; margin: 5px 0 15px; overflow-wrap: anywhere; }
+h2 { font-size: 1.15rem; line-height: 1.35; margin: 0; }
+.exercise-steps { display: flex; flex-wrap: wrap; gap: 7px; }
+.step { color: var(--muted); border: 1px solid #cad7c4; border-radius: 8px; padding: 4px 8px; font-size: .875rem; }
+.step[aria-current="step"] { background: var(--green); color: white; border-color: var(--green); }
+.step.done { color: var(--green); background: #f7fbef; }
+.exercise-body { padding: 22px 30px; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; font-size: 1.15rem; font-weight: 700; }
+.task-note { color: var(--muted); margin: 8px 0 16px; line-height: 1.5; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.choice { display: flex; align-items: center; gap: 10px; min-height: 45px; border: 1px solid #cfd9ce; padding: 9px 12px; border-radius: 10px; cursor: pointer; }
+.choice:has(input:checked) { border-color: var(--green); background: #eff6e8; }
+.choice[data-result="wrong"] { border-color: var(--red); background: #fff1f1; }
+.choice[data-result="right"] { border-color: var(--good); background: #eaf6e8; }
+input:is([type="radio"], [type="checkbox"]) { width: 17px; height: 17px; margin: 0; accent-color: var(--green); flex: none; }
+textarea, input[type="text"], button { font: inherit; }
+:focus-visible { outline: 3px solid #377956; outline-offset: 3px; }
+.topbar :focus-visible { outline-color: #d7ebad; }
+.answer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+legend + .answer-grid { margin-top: 12px; }
+.answer-column { display: flex; flex-direction: column; gap: 8px; }
+.answer-column h3 { margin: 0 0 2px; color: var(--muted); font-size: .89rem; }
+.answer-row { display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1fr); align-items: center; gap: 6px; }
+.answer-label { line-height: 1.15; font-weight: 650; }
+.answer-label small { display: block; color: var(--muted); font-size: .875rem; font-weight: 400; overflow-wrap: anywhere; }
+.answer-input { position: relative; min-width: 0; }
+.answer-mark { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); pointer-events: none; font-weight: 750; }
+input[type="text"] { width: 100%; min-height: 38px; border: 1px solid #a9baaa; border-radius: 8px; padding: 6px 26px 6px 8px; background: #fff; color: var(--ink); }
+.answer-row[data-result="wrong"] input { border-color: var(--red); background: #fff1f1; }
+.answer-row[data-result="right"] input { border-color: var(--good); background: #eaf6e8; }
+[data-result="wrong"] .answer-mark, #feedback[data-result="wrong"] { color: var(--red); }
+[data-result="right"] .answer-mark, #feedback[data-result="right"] { color: var(--good); }
+.exercise-footer { display: flex; align-items: center; justify-content: flex-end; gap: 14px; border-top: 1px solid var(--line); padding: 14px 30px; min-height: 74px; }
+#feedback { flex: 1; font-weight: 600; line-height: 1.35; }
+button { background: var(--green); color: white; border: 0; border-radius: 9px; padding: 10px 17px; min-height: 44px; font-weight: 700; cursor: pointer; }
+button:hover { background: #0e3b2a; }
+button:disabled { cursor: default; }
+.progress { padding: 23px 20px; }
+.progress-total { display: flex; align-items: baseline; gap: 7px; margin: 12px 0 5px; color: var(--muted); }
+.progress-total strong { font: 500 2.6rem/1 Georgia, serif; color: var(--green); }
+progress { width: 100%; height: 9px; border: 0; border-radius: 8px; background: #e3ebe1; color: var(--green); accent-color: var(--green); }
+progress::-webkit-progress-bar { background: #e3ebe1; border-radius: 8px; }
+progress::-webkit-progress-value { background: var(--green); border-radius: 8px; }
+progress::-moz-progress-bar { background: var(--green); border-radius: 8px; }
+.stats { margin: 15px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; }
+.stats div { display: flex; justify-content: space-between; padding-block: 4px; gap: 10px; }
+.stats dd { margin: 0; font-weight: 700; }
+.stats div:first-child dd { color: var(--good); }
+.stats div:last-child dd { color: var(--red); }
+summary { cursor: pointer; font-weight: 650; }
+#history-list { list-style: none; margin: 10px 0 0; padding: 0; max-height: 300px; overflow: auto; }
+#history-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; padding: 6px 0; border-top: 1px solid var(--line); }
+#mistake-export { margin-top: 14px; }
+#mistake-export-content { margin-top: 10px; }
+#mistake-export-content label { display: block; margin-bottom: 5px; font-size: .875rem; font-weight: 650; }
+#mistake-export-text { display: block; width: 100%; padding: 7px; border: 1px solid #a9baaa; border-radius: 8px; resize: vertical; }
+#copy-mistakes { width: 100%; margin-top: 8px; }
+#download-mistakes { display: block; padding-block: 9px 4px; text-align: center; color: var(--green); }
+#download-mistakes[hidden] { display: none; }
+.export-note { margin: 6px 0 0; }
+.export-note:empty { display: none; }
+.history-result, .storage-note, .settings-status, .export-note { color: var(--muted); font-size: .875rem; }
+.storage-note { margin: 16px 0 0; }
+.settings { position: relative; }
+.settings-panel { position: absolute; z-index: 1; right: 0; top: calc(100% + 8px); width: min(290px, 82vw); padding: 15px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 22px #1d382633; }
+.settings-panel legend { font-size: 1rem; margin-bottom: 5px; }
+.settings-panel label { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+.tab-setting { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.settings-status { margin: 0; }
+.settings-status:not(:empty) { padding-top: 7px; }
+#storage-help { width: min(480px, calc(100% - 28px)); max-height: calc(100% - 28px); padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 12px 40px #183e2e40; }
+#storage-help::backdrop { background: #12251dc0; }
+#storage-help p, #storage-help li { line-height: 1.45; }
+#storage-help ul { padding-inline-start: 22px; }
+#storage-help li + li { margin-top: 6px; }
+.dialog-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+@media (max-width: 920px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 225px; gap: 15px; padding-inline: 18px; }
+  .exercise-header, .exercise-body, .exercise-footer { padding-inline: 20px; }
+}
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 17px; padding: 20px 14px 34px; }
+  .topbar-inner { min-height: 60px; padding-inline: 18px; }
+}
+@media (max-width: 510px) {
+  .topbar-inner { gap: 12px; padding-inline: 14px; }
+  .brand { gap: 8px; font-size: .975rem; }
+  .answer-grid, .choices { grid-template-columns: 1fr; }
+  .answer-row { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); }
+  .exercise-header, .exercise-body, .exercise-footer { padding-inline: 15px; }
+  .exercise-footer { flex-wrap: wrap; }
+  #feedback:not(:empty) { flex-basis: 100%; }
+}
+@media (max-width: 360px) {
+  .brand-mark { display: none; }
+  #storage-help { padding: 18px; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" lang="pl" aria-hidden="true">ą</span><span data-i18n="title"></span></div>
+      <div class="topbar-controls">
+        <details id="interface-language" class="language-picker" name="topbar-menu">
+          <summary><span id="current-flag" class="flag" data-flag="pl" aria-hidden="true"></span></summary>
+          <div class="language-options" role="group" data-i18n-aria-label="language">
+            <button type="button" data-language="pl" lang="pl" aria-label="Polski" aria-pressed="true"><span class="flag" data-flag="pl" aria-hidden="true"></span></button>
+            <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false"><span class="flag" data-flag="en" aria-hidden="true"></span></button>
+            <button type="button" data-language="ru" lang="ru" aria-label="Русский" aria-pressed="false"><span class="flag" data-flag="ru" aria-hidden="true"></span></button>
+          </div>
+        </details>
+        <details class="settings" name="topbar-menu">
+          <summary data-i18n-aria-label="settings">
+            <svg class="settings-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8.94 4.61 10.2 4.21 10.18 1.66 13.82 1.66 13.8 4.21 15.06 4.61 16.24 5.22 18.02 3.4 20.6 5.98 18.78 7.76 19.39 8.94 19.79 10.2 22.34 10.18 22.34 13.82 19.79 13.8 19.39 15.06 18.78 16.24 20.6 18.02 18.02 20.6 16.24 18.78 15.06 19.39 13.8 19.79 13.82 22.34 10.18 22.34 10.2 19.79 8.94 19.39 7.76 18.78 5.98 20.6 3.4 18.02 5.22 16.24 4.61 15.06 4.21 13.8 1.66 13.82 1.66 10.18 4.21 10.2 4.61 8.94 5.22 7.76 3.4 5.98 5.98 3.4 7.76 5.22Z"/>
+              <circle cx="12" cy="12" r="3.4"/>
+            </svg>
+          </summary>
+          <div class="settings-panel">
+            <fieldset id="settings-fields">
+              <legend data-i18n="nextVerbForms"></legend>
+              <label><input type="checkbox" value="simple"><span data-i18n="simple"></span></label>
+              <label><input type="checkbox" value="past"><span data-i18n="past"></span></label>
+            </fieldset>
+            <p id="settings-status" class="settings-status" role="status"></p>
+            <label class="tab-setting"><input id="tab-autofill" type="checkbox"><span data-i18n="tabAutofill"></span></label>
+          </div>
+        </details>
+        <button id="storage-help-toggle" type="button" aria-haspopup="dialog" aria-controls="storage-help" data-i18n-aria-label="storageHelpTitle"><span aria-hidden="true">?</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="exercise card" aria-labelledby="lemma">
+      <div class="exercise-header">
+        <div class="eyebrow" id="aspect"></div>
+        <h1 lang="pl" id="lemma" tabindex="-1"></h1>
+        <div class="exercise-steps" id="exercise-steps" role="group" data-i18n-aria-label="steps"></div>
+      </div>
+      <form id="exercise-form" novalidate>
+        <div class="exercise-body" id="exercise-body"></div>
+        <div class="exercise-footer">
+          <div id="feedback" role="status" aria-live="polite"></div>
+          <button id="action" type="submit"></button>
+        </div>
+      </form>
+    </section>
+    <aside class="card progress" aria-labelledby="progress-title">
+      <h2 id="progress-title" data-i18n="progress"></h2>
+      <div class="progress-total"><strong id="completed-count">0</strong><span id="total-count"></span></div>
+      <progress id="coverage" data-i18n-aria-label="completedVerbs"></progress>
+      <dl class="stats">
+        <div><dt data-i18n="noMistakes"></dt><dd id="clean-count">0</dd></div>
+        <div><dt data-i18n="withMistakes"></dt><dd id="mistake-count">0</dd></div>
+      </dl>
+      <details id="history">
+        <summary data-i18n="history"></summary>
+        <ul id="history-list"></ul>
+      </details>
+      <details id="mistake-export">
+        <summary data-i18n="exportMistakes"></summary>
+        <p id="mistake-export-empty" class="export-note" data-i18n="exportEmpty"></p>
+        <div id="mistake-export-content" hidden>
+          <label for="mistake-export-text" data-i18n="mistakeList"></label>
+          <textarea id="mistake-export-text" rows="5" readonly></textarea>
+          <button id="copy-mistakes" type="button" data-i18n="copy"></button>
+          <a id="download-mistakes" download="pverbs-bledy.txt" data-i18n="download"></a>
+          <p id="mistake-export-status" class="export-note" role="status"></p>
+        </div>
+      </details>
+      <p class="storage-note" id="storage-note"></p>
+    </aside>
+    <noscript>
+      <p lang="ru">Для работы тренажёра включите JavaScript.</p>
+      <p lang="en">Enable JavaScript to use this trainer.</p>
+      <p lang="pl">Włącz JavaScript, aby korzystać z ćwiczeń.</p>
+    </noscript>
+  </main>
+  <dialog id="storage-help" aria-labelledby="storage-help-title">
+    <h2 id="storage-help-title" data-i18n="storageHelpTitle"></h2>
+    <p data-i18n="storageHelpIntro"></p>
+    <ul>
+      <li data-i18n="storageHelpSettings"></li>
+      <li data-i18n="storageHelpDraft"></li>
+      <li data-i18n="storageHelpProgress"></li>
+    </ul>
+    <p data-i18n="storageHelpLocal"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" data-i18n="close" autofocus></button>
+    </form>
+  </dialog>
+  <script type="application/json" id="verb-database">[{"id":"biec","lemma":"biec","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"biegnę","ty":"biegniesz","third":"biegnie","my":"biegniemy","wy":"biegniecie","plural":"biegną"},"past":{"masculine":"biegł","feminine":"biegła","neuter":"biegło","personal":"biegli","nonpersonal":"biegły"}},{"id":"bolec","lemma":"boleć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"bolę","ty":"bolisz","third":"boli","my":"bolimy","wy":"bolicie","plural":"bolą"},"past":{"masculine":"bolał","feminine":"bolała","neuter":"bolało","personal":"boleli","nonpersonal":"bolały"}},{"id":"brac","lemma":"brać","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"biorę","ty":"bierzesz","third":"bierze","my":"bierzemy","wy":"bierzecie","plural":"biorą"},"past":{"masculine":"brał","feminine":"brała","neuter":"brało","personal":"brali","nonpersonal":"brały"}},{"id":"byc","lemma":"być","aspect":"imperfective","conjugation":"irregular","present":{"ja":"jestem","ty":"jesteś","third":"jest","my":"jesteśmy","wy":"jesteście","plural":"są"},"future":{"ja":"będę","ty":"będziesz","third":"będzie","my":"będziemy","wy":"będziecie","plural":"będą"},"past":{"masculine":"był","feminine":"była","neuter":"było","personal":"byli","nonpersonal":"były"}},{"id":"chciec","lemma":"chcieć","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"chcę","ty":"chcesz","third":"chce","my":"chcemy","wy":"chcecie","plural":"chcą"},"past":{"masculine":"chciał","feminine":"chciała","neuter":"chciało","personal":"chcieli","nonpersonal":"chciały"}},{"id":"chodzic","lemma":"chodzić","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"chodzę","ty":"chodzisz","third":"chodzi","my":"chodzimy","wy":"chodzicie","plural":"chodzą"},"past":{"masculine":"chodził","feminine":"chodziła","neuter":"chodziło","personal":"chodzili","nonpersonal":"chodziły"}},{"id":"cieszyc-sie","lemma":"cieszyć się","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"cieszę","ty":"cieszysz","third":"cieszy","my":"cieszymy","wy":"cieszycie","plural":"cieszą"},"past":{"masculine":"cieszył","feminine":"cieszyła","neuter":"cieszyło","personal":"cieszyli","nonpersonal":"cieszyły"}},{"id":"czekac","lemma":"czekać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"czekam","ty":"czekasz","third":"czeka","my":"czekamy","wy":"czekacie","plural":"czekają"},"past":{"masculine":"czekał","feminine":"czekała","neuter":"czekało","personal":"czekali","nonpersonal":"czekały"}},{"id":"czuc","lemma":"czuć","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"czuję","ty":"czujesz","third":"czuje","my":"czujemy","wy":"czujecie","plural":"czują"},"past":{"masculine":"czuł","feminine":"czuła","neuter":"czuło","personal":"czuli","nonpersonal":"czuły"}},{"id":"czytac","lemma":"czytać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"czytam","ty":"czytasz","third":"czyta","my":"czytamy","wy":"czytacie","plural":"czytają"},"past":{"masculine":"czytał","feminine":"czytała","neuter":"czytało","personal":"czytali","nonpersonal":"czytały"}},{"id":"dac","lemma":"dać","aspect":"perfective","conjugation":"am-asz","future":{"ja":"dam","ty":"dasz","third":"da","my":"damy","wy":"dacie","plural":"dadzą"},"past":{"masculine":"dał","feminine":"dała","neuter":"dało","personal":"dali","nonpersonal":"dały"}},{"id":"dojechac","lemma":"dojechać","aspect":"perfective","conjugation":"e-esz","future":{"ja":"dojadę","ty":"dojedziesz","third":"dojedzie","my":"dojedziemy","wy":"dojedziecie","plural":"dojadą"},"past":{"masculine":"dojechał","feminine":"dojechała","neuter":"dojechało","personal":"dojechali","nonpersonal":"dojechały"}},{"id":"dojsc","lemma":"dojść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"dojdę","ty":"dojdziesz","third":"dojdzie","my":"dojdziemy","wy":"dojdziecie","plural":"dojdą"},"past":{"masculine":"doszedł","feminine":"doszła","neuter":"doszło","personal":"doszli","nonpersonal":"doszły"}},{"id":"dostac","lemma":"dostać","aspect":"perfective","conjugation":"e-esz","future":{"ja":"dostanę","ty":"dostaniesz","third":"dostanie","my":"dostaniemy","wy":"dostaniecie","plural":"dostaną"},"past":{"masculine":"dostał","feminine":"dostała","neuter":"dostało","personal":"dostali","nonpersonal":"dostały"}},{"id":"dostawac","lemma":"dostawać","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"dostaję","ty":"dostajesz","third":"dostaje","my":"dostajemy","wy":"dostajecie","plural":"dostają"},"past":{"masculine":"dostawał","feminine":"dostawała","neuter":"dostawało","personal":"dostawali","nonpersonal":"dostawały"}},{"id":"dotknac","lemma":"dotknąć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"dotknę","ty":"dotkniesz","third":"dotknie","my":"dotkniemy","wy":"dotkniecie","plural":"dotkną"},"past":{"masculine":"dotknął","feminine":"dotknęła","neuter":"dotknęło","personal":"dotknęli","nonpersonal":"dotknęły"}},{"id":"dowiedziec-sie","lemma":"dowiedzieć się","aspect":"perfective","conjugation":"em-esz","future":{"ja":"dowiem","ty":"dowiesz","third":"dowie","my":"dowiemy","wy":"dowiecie","plural":"dowiedzą"},"past":{"masculine":"dowiedział","feminine":"dowiedziała","neuter":"dowiedziało","personal":"dowiedzieli","nonpersonal":"dowiedziały"}},{"id":"dziekowac","lemma":"dziękować","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"dziękuję","ty":"dziękujesz","third":"dziękuje","my":"dziękujemy","wy":"dziękujecie","plural":"dziękują"},"past":{"masculine":"dziękował","feminine":"dziękowała","neuter":"dziękowało","personal":"dziękowali","nonpersonal":"dziękowały"}},{"id":"dzwonic","lemma":"dzwonić","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"dzwonię","ty":"dzwonisz","third":"dzwoni","my":"dzwonimy","wy":"dzwonicie","plural":"dzwonią"},"past":{"masculine":"dzwonił","feminine":"dzwoniła","neuter":"dzwoniło","personal":"dzwonili","nonpersonal":"dzwoniły"}},{"id":"interesowac-sie","lemma":"interesować się","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"interesuję","ty":"interesujesz","third":"interesuje","my":"interesujemy","wy":"interesujecie","plural":"interesują"},"past":{"masculine":"interesował","feminine":"interesowała","neuter":"interesowało","personal":"interesowali","nonpersonal":"interesowały"}},{"id":"isc","lemma":"iść","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"idę","ty":"idziesz","third":"idzie","my":"idziemy","wy":"idziecie","plural":"idą"},"past":{"masculine":"szedł","feminine":"szła","neuter":"szło","personal":"szli","nonpersonal":"szły"}},{"id":"jechac","lemma":"jechać","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"jadę","ty":"jedziesz","third":"jedzie","my":"jedziemy","wy":"jedziecie","plural":"jadą"},"past":{"masculine":"jechał","feminine":"jechała","neuter":"jechało","personal":"jechali","nonpersonal":"jechały"}},{"id":"jesc","lemma":"jeść","aspect":"imperfective","conjugation":"em-esz","present":{"ja":"jem","ty":"jesz","third":"je","my":"jemy","wy":"jecie","plural":"jedzą"},"past":{"masculine":"jadł","feminine":"jadła","neuter":"jadło","personal":"jedli","nonpersonal":"jadły"}},{"id":"jezdzic","lemma":"jeździć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"jeżdżę","ty":"jeździsz","third":"jeździ","my":"jeździmy","wy":"jeździcie","plural":"jeżdżą"},"past":{"masculine":"jeździł","feminine":"jeździła","neuter":"jeździło","personal":"jeździli","nonpersonal":"jeździły"}},{"id":"klasc-sie","lemma":"kłaść się","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"kładę","ty":"kładziesz","third":"kładzie","my":"kładziemy","wy":"kładziecie","plural":"kładą"},"past":{"masculine":"kładł","feminine":"kładła","neuter":"kładło","personal":"kładli","nonpersonal":"kładły"}},{"id":"klasc","lemma":"kłaść","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"kładę","ty":"kładziesz","third":"kładzie","my":"kładziemy","wy":"kładziecie","plural":"kładą"},"past":{"masculine":"kładł","feminine":"kładła","neuter":"kładło","personal":"kładli","nonpersonal":"kładły"}},{"id":"kliknac","lemma":"kliknąć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"kliknę","ty":"klikniesz","third":"kliknie","my":"klikniemy","wy":"klikniecie","plural":"klikną"},"past":{"masculine":"kliknął","feminine":"kliknęła","neuter":"kliknęło","personal":"kliknęli","nonpersonal":"kliknęły"}},{"id":"krzyczec","lemma":"krzyczeć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"krzyczę","ty":"krzyczysz","third":"krzyczy","my":"krzyczymy","wy":"krzyczycie","plural":"krzyczą"},"past":{"masculine":"krzyczał","feminine":"krzyczała","neuter":"krzyczało","personal":"krzyczeli","nonpersonal":"krzyczały"}},{"id":"kupic","lemma":"kupić","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"kupię","ty":"kupisz","third":"kupi","my":"kupimy","wy":"kupicie","plural":"kupią"},"past":{"masculine":"kupił","feminine":"kupiła","neuter":"kupiło","personal":"kupili","nonpersonal":"kupiły"}},{"id":"leciec","lemma":"lecieć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"lecę","ty":"lecisz","third":"leci","my":"lecimy","wy":"lecicie","plural":"lecą"},"past":{"masculine":"leciał","feminine":"leciała","neuter":"leciało","personal":"lecieli","nonpersonal":"leciały"}},{"id":"lezec","lemma":"leżeć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"leżę","ty":"leżysz","third":"leży","my":"leżymy","wy":"leżycie","plural":"leżą"},"past":{"masculine":"leżał","feminine":"leżała","neuter":"leżało","personal":"leżeli","nonpersonal":"leżały"}},{"id":"lubic","lemma":"lubić","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"lubię","ty":"lubisz","third":"lubi","my":"lubimy","wy":"lubicie","plural":"lubią"},"past":{"masculine":"lubił","feminine":"lubiła","neuter":"lubiło","personal":"lubili","nonpersonal":"lubiły"}},{"id":"malowac","lemma":"malować","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"maluję","ty":"malujesz","third":"maluje","my":"malujemy","wy":"malujecie","plural":"malują"},"past":{"masculine":"malował","feminine":"malowała","neuter":"malowało","personal":"malowali","nonpersonal":"malowały"}},{"id":"miec","lemma":"mieć","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"mam","ty":"masz","third":"ma","my":"mamy","wy":"macie","plural":"mają"},"past":{"masculine":"miał","feminine":"miała","neuter":"miało","personal":"mieli","nonpersonal":"miały"}},{"id":"mieszkac","lemma":"mieszkać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"mieszkam","ty":"mieszkasz","third":"mieszka","my":"mieszkamy","wy":"mieszkacie","plural":"mieszkają"},"past":{"masculine":"mieszkał","feminine":"mieszkała","neuter":"mieszkało","personal":"mieszkali","nonpersonal":"mieszkały"}},{"id":"milczec","lemma":"milczeć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"milczę","ty":"milczysz","third":"milczy","my":"milczymy","wy":"milczycie","plural":"milczą"},"past":{"masculine":"milczał","feminine":"milczała","neuter":"milczało","personal":"milczeli","nonpersonal":"milczały"}},{"id":"minac","lemma":"minąć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"minę","ty":"miniesz","third":"minie","my":"miniemy","wy":"miniecie","plural":"miną"},"past":{"masculine":"minął","feminine":"minęła","neuter":"minęło","personal":"minęli","nonpersonal":"minęły"}},{"id":"moc","lemma":"móc","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"mogę","ty":"możesz","third":"może","my":"możemy","wy":"możecie","plural":"mogą"},"past":{"masculine":"mógł","feminine":"mogła","neuter":"mogło","personal":"mogli","nonpersonal":"mogły"},"pastMasculineStem":"mogł"},{"id":"mruczec","lemma":"mruczeć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"mruczę","ty":"mruczysz","third":"mruczy","my":"mruczymy","wy":"mruczycie","plural":"mruczą"},"past":{"masculine":"mruczał","feminine":"mruczała","neuter":"mruczało","personal":"mruczeli","nonpersonal":"mruczały"}},{"id":"musiec","lemma":"musieć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"muszę","ty":"musisz","third":"musi","my":"musimy","wy":"musicie","plural":"muszą"},"past":{"masculine":"musiał","feminine":"musiała","neuter":"musiało","personal":"musieli","nonpersonal":"musiały"}},{"id":"myslec","lemma":"myśleć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"myślę","ty":"myślisz","third":"myśli","my":"myślimy","wy":"myślicie","plural":"myślą"},"past":{"masculine":"myślał","feminine":"myślała","neuter":"myślało","personal":"myśleli","nonpersonal":"myślały"}},{"id":"nadejsc","lemma":"nadejść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"nadejdę","ty":"nadejdziesz","third":"nadejdzie","my":"nadejdziemy","wy":"nadejdziecie","plural":"nadejdą"},"past":{"masculine":"nadszedł","feminine":"nadeszła","neuter":"nadeszło","personal":"nadeszli","nonpersonal":"nadeszły"}},{"id":"narzekac","lemma":"narzekać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"narzekam","ty":"narzekasz","third":"narzeka","my":"narzekamy","wy":"narzekacie","plural":"narzekają"},"past":{"masculine":"narzekał","feminine":"narzekała","neuter":"narzekało","personal":"narzekali","nonpersonal":"narzekały"}},{"id":"niesc","lemma":"nieść","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"niosę","ty":"niesiesz","third":"niesie","my":"niesiemy","wy":"niesiecie","plural":"niosą"},"past":{"masculine":"niósł","feminine":"niosła","neuter":"niosło","personal":"nieśli","nonpersonal":"niosły"},"pastMasculineStem":"niosł"},{"id":"obejrzec","lemma":"obejrzeć","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"obejrzę","ty":"obejrzysz","third":"obejrzy","my":"obejrzymy","wy":"obejrzycie","plural":"obejrzą"},"past":{"masculine":"obejrzał","feminine":"obejrzała","neuter":"obejrzało","personal":"obejrzeli","nonpersonal":"obejrzały"}},{"id":"obejsc","lemma":"obejść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"obejdę","ty":"obejdziesz","third":"obejdzie","my":"obejdziemy","wy":"obejdziecie","plural":"obejdą"},"past":{"masculine":"obszedł","feminine":"obeszła","neuter":"obeszło","personal":"obeszli","nonpersonal":"obeszły"}},{"id":"odejsc","lemma":"odejść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"odejdę","ty":"odejdziesz","third":"odejdzie","my":"odejdziemy","wy":"odejdziecie","plural":"odejdą"},"past":{"masculine":"odszedł","feminine":"odeszła","neuter":"odeszło","personal":"odeszli","nonpersonal":"odeszły"}},{"id":"odpoczac","lemma":"odpocząć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"odpocznę","ty":"odpoczniesz","third":"odpocznie","my":"odpoczniemy","wy":"odpoczniecie","plural":"odpoczną"},"past":{"masculine":"odpoczął","feminine":"odpoczęła","neuter":"odpoczęło","personal":"odpoczęli","nonpersonal":"odpoczęły"}},{"id":"odpowiedziec","lemma":"odpowiedzieć","aspect":"perfective","conjugation":"em-esz","future":{"ja":"odpowiem","ty":"odpowiesz","third":"odpowie","my":"odpowiemy","wy":"odpowiecie","plural":"odpowiedzą"},"past":{"masculine":"odpowiedział","feminine":"odpowiedziała","neuter":"odpowiedziało","personal":"odpowiedzieli","nonpersonal":"odpowiedziały"}},{"id":"ogladac","lemma":"oglądać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"oglądam","ty":"oglądasz","third":"ogląda","my":"oglądamy","wy":"oglądacie","plural":"oglądają"},"past":{"masculine":"oglądał","feminine":"oglądała","neuter":"oglądało","personal":"oglądali","nonpersonal":"oglądały"}},{"id":"otworzyc","lemma":"otworzyć","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"otworzę","ty":"otworzysz","third":"otworzy","my":"otworzymy","wy":"otworzycie","plural":"otworzą"},"past":{"masculine":"otworzył","feminine":"otworzyła","neuter":"otworzyło","personal":"otworzyli","nonpersonal":"otworzyły"}},{"id":"pamietac","lemma":"pamiętać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"pamiętam","ty":"pamiętasz","third":"pamięta","my":"pamiętamy","wy":"pamiętacie","plural":"pamiętają"},"past":{"masculine":"pamiętał","feminine":"pamiętała","neuter":"pamiętało","personal":"pamiętali","nonpersonal":"pamiętały"}},{"id":"pic","lemma":"pić","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"piję","ty":"pijesz","third":"pije","my":"pijemy","wy":"pijecie","plural":"piją"},"past":{"masculine":"pił","feminine":"piła","neuter":"piło","personal":"pili","nonpersonal":"piły"}},{"id":"piec","lemma":"piec","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"piekę","ty":"pieczesz","third":"piecze","my":"pieczemy","wy":"pieczecie","plural":"pieką"},"past":{"masculine":"piekł","feminine":"piekła","neuter":"piekło","personal":"piekli","nonpersonal":"piekły"}},{"id":"plakac","lemma":"płakać","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"płaczę","ty":"płaczesz","third":"płacze","my":"płaczemy","wy":"płaczecie","plural":"płaczą"},"past":{"masculine":"płakał","feminine":"płakała","neuter":"płakało","personal":"płakali","nonpersonal":"płakały"}},{"id":"planowac","lemma":"planować","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"planuję","ty":"planujesz","third":"planuje","my":"planujemy","wy":"planujecie","plural":"planują"},"past":{"masculine":"planował","feminine":"planowała","neuter":"planowało","personal":"planowali","nonpersonal":"planowały"}},{"id":"plynac","lemma":"płynąć","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"płynę","ty":"płyniesz","third":"płynie","my":"płyniemy","wy":"płyniecie","plural":"płyną"},"past":{"masculine":"płynął","feminine":"płynęła","neuter":"płynęło","personal":"płynęli","nonpersonal":"płynęły"}},{"id":"pobiec","lemma":"pobiec","aspect":"perfective","conjugation":"e-esz","future":{"ja":"pobiegnę","ty":"pobiegniesz","third":"pobiegnie","my":"pobiegniemy","wy":"pobiegniecie","plural":"pobiegną"},"past":{"masculine":"pobiegł","feminine":"pobiegła","neuter":"pobiegło","personal":"pobiegli","nonpersonal":"pobiegły"}},{"id":"podbiec","lemma":"podbiec","aspect":"perfective","conjugation":"e-esz","future":{"ja":"podbiegnę","ty":"podbiegniesz","third":"podbiegnie","my":"podbiegniemy","wy":"podbiegniecie","plural":"podbiegną"},"past":{"masculine":"podbiegł","feminine":"podbiegła","neuter":"podbiegło","personal":"podbiegli","nonpersonal":"podbiegły"}},{"id":"podejsc","lemma":"podejść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"podejdę","ty":"podejdziesz","third":"podejdzie","my":"podejdziemy","wy":"podejdziecie","plural":"podejdą"},"past":{"masculine":"podszedł","feminine":"podeszła","neuter":"podeszło","personal":"podeszli","nonpersonal":"podeszły"}},{"id":"podrozowac","lemma":"podróżować","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"podróżuję","ty":"podróżujesz","third":"podróżuje","my":"podróżujemy","wy":"podróżujecie","plural":"podróżują"},"past":{"masculine":"podróżował","feminine":"podróżowała","neuter":"podróżowało","personal":"podróżowali","nonpersonal":"podróżowały"}},{"id":"pojechac","lemma":"pojechać","aspect":"perfective","conjugation":"e-esz","future":{"ja":"pojadę","ty":"pojedziesz","third":"pojedzie","my":"pojedziemy","wy":"pojedziecie","plural":"pojadą"},"past":{"masculine":"pojechał","feminine":"pojechała","neuter":"pojechało","personal":"pojechali","nonpersonal":"pojechały"}},{"id":"pojsc","lemma":"pójść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"pójdę","ty":"pójdziesz","third":"pójdzie","my":"pójdziemy","wy":"pójdziecie","plural":"pójdą"},"past":{"masculine":"poszedł","feminine":"poszła","neuter":"poszło","personal":"poszli","nonpersonal":"poszły"}},{"id":"polozyc-sie","lemma":"położyć się","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"położę","ty":"położysz","third":"położy","my":"położymy","wy":"położycie","plural":"położą"},"past":{"masculine":"położył","feminine":"położyła","neuter":"położyło","personal":"położyli","nonpersonal":"położyły"}},{"id":"pomoc","lemma":"pomóc","aspect":"perfective","conjugation":"e-esz","future":{"ja":"pomogę","ty":"pomożesz","third":"pomoże","my":"pomożemy","wy":"pomożecie","plural":"pomogą"},"past":{"masculine":"pomógł","feminine":"pomogła","neuter":"pomogło","personal":"pomogli","nonpersonal":"pomogły"},"pastMasculineStem":"pomogł"},{"id":"porozmawiac","lemma":"porozmawiać","aspect":"perfective","conjugation":"am-asz","future":{"ja":"porozmawiam","ty":"porozmawiasz","third":"porozmawia","my":"porozmawiamy","wy":"porozmawiacie","plural":"porozmawiają"},"past":{"masculine":"porozmawiał","feminine":"porozmawiała","neuter":"porozmawiało","personal":"porozmawiali","nonpersonal":"porozmawiały"}},{"id":"postanowic","lemma":"postanowić","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"postanowię","ty":"postanowisz","third":"postanowi","my":"postanowimy","wy":"postanowicie","plural":"postanowią"},"past":{"masculine":"postanowił","feminine":"postanowiła","neuter":"postanowiło","personal":"postanowili","nonpersonal":"postanowiły"}},{"id":"potknac-sie","lemma":"potknąć się","aspect":"perfective","conjugation":"e-esz","future":{"ja":"potknę","ty":"potkniesz","third":"potknie","my":"potkniemy","wy":"potkniecie","plural":"potkną"},"past":{"masculine":"potknął","feminine":"potknęła","neuter":"potknęło","personal":"potknęli","nonpersonal":"potknęły"}},{"id":"powiedziec","lemma":"powiedzieć","aspect":"perfective","conjugation":"em-esz","future":{"ja":"powiem","ty":"powiesz","third":"powie","my":"powiemy","wy":"powiecie","plural":"powiedzą"},"past":{"masculine":"powiedział","feminine":"powiedziała","neuter":"powiedziało","personal":"powiedzieli","nonpersonal":"powiedziały"}},{"id":"pozbyc-sie","lemma":"pozbyć się","aspect":"perfective","conjugation":"e-esz","future":{"ja":"pozbędę","ty":"pozbędziesz","third":"pozbędzie","my":"pozbędziemy","wy":"pozbędziecie","plural":"pozbędą"},"past":{"masculine":"pozbył","feminine":"pozbyła","neuter":"pozbyło","personal":"pozbyli","nonpersonal":"pozbyły"}},{"id":"pozdrawiac","lemma":"pozdrawiać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"pozdrawiam","ty":"pozdrawiasz","third":"pozdrawia","my":"pozdrawiamy","wy":"pozdrawiacie","plural":"pozdrawiają"},"past":{"masculine":"pozdrawiał","feminine":"pozdrawiała","neuter":"pozdrawiało","personal":"pozdrawiali","nonpersonal":"pozdrawiały"}},{"id":"przejsc-sie","lemma":"przejść się","aspect":"perfective","conjugation":"e-esz","future":{"ja":"przejdę","ty":"przejdziesz","third":"przejdzie","my":"przejdziemy","wy":"przejdziecie","plural":"przejdą"},"past":{"masculine":"przeszedł","feminine":"przeszła","neuter":"przeszło","personal":"przeszli","nonpersonal":"przeszły"}},{"id":"przejsc","lemma":"przejść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"przejdę","ty":"przejdziesz","third":"przejdzie","my":"przejdziemy","wy":"przejdziecie","plural":"przejdą"},"past":{"masculine":"przeszedł","feminine":"przeszła","neuter":"przeszło","personal":"przeszli","nonpersonal":"przeszły"}},{"id":"przeprosic","lemma":"przeprosić","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"przeproszę","ty":"przeprosisz","third":"przeprosi","my":"przeprosimy","wy":"przeprosicie","plural":"przeproszą"},"past":{"masculine":"przeprosił","feminine":"przeprosiła","neuter":"przeprosiło","personal":"przeprosili","nonpersonal":"przeprosiły"}},{"id":"przyjechac","lemma":"przyjechać","aspect":"perfective","conjugation":"e-esz","future":{"ja":"przyjadę","ty":"przyjedziesz","third":"przyjedzie","my":"przyjedziemy","wy":"przyjedziecie","plural":"przyjadą"},"past":{"masculine":"przyjechał","feminine":"przyjechała","neuter":"przyjechało","personal":"przyjechali","nonpersonal":"przyjechały"}},{"id":"przyjsc","lemma":"przyjść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"przyjdę","ty":"przyjdziesz","third":"przyjdzie","my":"przyjdziemy","wy":"przyjdziecie","plural":"przyjdą"},"past":{"masculine":"przyszedł","feminine":"przyszła","neuter":"przyszło","personal":"przyszli","nonpersonal":"przyszły"}},{"id":"przyniesc","lemma":"przynieść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"przyniosę","ty":"przyniesiesz","third":"przyniesie","my":"przyniesiemy","wy":"przyniesiecie","plural":"przyniosą"},"past":{"masculine":"przyniósł","feminine":"przyniosła","neuter":"przyniosło","personal":"przynieśli","nonpersonal":"przyniosły"},"pastMasculineStem":"przyniosł"},{"id":"przypomniec","lemma":"przypomnieć","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"przypomnę","ty":"przypomnisz","third":"przypomni","my":"przypomnimy","wy":"przypomnicie","plural":"przypomną"},"past":{"masculine":"przypomniał","feminine":"przypomniała","neuter":"przypomniało","personal":"przypomnieli","nonpersonal":"przypomniały"}},{"id":"przyslac","lemma":"przysłać","aspect":"perfective","conjugation":"e-esz","future":{"ja":"przyślę","ty":"przyślesz","third":"przyśle","my":"przyślemy","wy":"przyślecie","plural":"przyślą"},"past":{"masculine":"przysłał","feminine":"przysłała","neuter":"przysłało","personal":"przysłali","nonpersonal":"przysłały"}},{"id":"przystanac","lemma":"przystanąć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"przystanę","ty":"przystaniesz","third":"przystanie","my":"przystaniemy","wy":"przystaniecie","plural":"przystaną"},"past":{"masculine":"przystanął","feminine":"przystanęła","neuter":"przystanęło","personal":"przystanęli","nonpersonal":"przystanęły"}},{"id":"przywiezc","lemma":"przywieźć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"przywiozę","ty":"przywieziesz","third":"przywiezie","my":"przywieziemy","wy":"przywieziecie","plural":"przywiozą"},"past":{"masculine":"przywiózł","feminine":"przywiozła","neuter":"przywiozło","personal":"przywieźli","nonpersonal":"przywiozły"},"pastMasculineStem":"przywiozł"},{"id":"przyznac-sie","lemma":"przyznać się","aspect":"perfective","conjugation":"am-asz","future":{"ja":"przyznam","ty":"przyznasz","third":"przyzna","my":"przyznamy","wy":"przyznacie","plural":"przyznają"},"past":{"masculine":"przyznał","feminine":"przyznała","neuter":"przyznało","personal":"przyznali","nonpersonal":"przyznały"}},{"id":"pytac","lemma":"pytać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"pytam","ty":"pytasz","third":"pyta","my":"pytamy","wy":"pytacie","plural":"pytają"},"past":{"masculine":"pytał","feminine":"pytała","neuter":"pytało","personal":"pytali","nonpersonal":"pytały"}},{"id":"rezerwowac","lemma":"rezerwować","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"rezerwuję","ty":"rezerwujesz","third":"rezerwuje","my":"rezerwujemy","wy":"rezerwujecie","plural":"rezerwują"},"past":{"masculine":"rezerwował","feminine":"rezerwowała","neuter":"rezerwowało","personal":"rezerwowali","nonpersonal":"rezerwowały"}},{"id":"robic","lemma":"robić","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"robię","ty":"robisz","third":"robi","my":"robimy","wy":"robicie","plural":"robią"},"past":{"masculine":"robił","feminine":"robiła","neuter":"robiło","personal":"robili","nonpersonal":"robiły"}},{"id":"rozejsc-sie","lemma":"rozejść się","aspect":"perfective","conjugation":"e-esz","future":{"ja":"rozejdę","ty":"rozejdziesz","third":"rozejdzie","my":"rozejdziemy","wy":"rozejdziecie","plural":"rozejdą"},"past":{"masculine":"rozszedł","feminine":"rozeszła","neuter":"rozeszło","personal":"rozeszli","nonpersonal":"rozeszły"}},{"id":"rozmawiac","lemma":"rozmawiać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"rozmawiam","ty":"rozmawiasz","third":"rozmawia","my":"rozmawiamy","wy":"rozmawiacie","plural":"rozmawiają"},"past":{"masculine":"rozmawiał","feminine":"rozmawiała","neuter":"rozmawiało","personal":"rozmawiali","nonpersonal":"rozmawiały"}},{"id":"rozpiac","lemma":"rozpiąć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"rozepnę","ty":"rozepniesz","third":"rozepnie","my":"rozepniemy","wy":"rozepniecie","plural":"rozepną"},"past":{"masculine":"rozpiął","feminine":"rozpięła","neuter":"rozpięło","personal":"rozpięli","nonpersonal":"rozpięły"}},{"id":"rozumiec","lemma":"rozumieć","aspect":"imperfective","conjugation":"em-esz","present":{"ja":"rozumiem","ty":"rozumiesz","third":"rozumie","my":"rozumiemy","wy":"rozumiecie","plural":"rozumieją"},"past":{"masculine":"rozumiał","feminine":"rozumiała","neuter":"rozumiało","personal":"rozumieli","nonpersonal":"rozumiały"}},{"id":"rozwiazywac","lemma":"rozwiązywać","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"rozwiązuję","ty":"rozwiązujesz","third":"rozwiązuje","my":"rozwiązujemy","wy":"rozwiązujecie","plural":"rozwiązują"},"past":{"masculine":"rozwiązywał","feminine":"rozwiązywała","neuter":"rozwiązywało","personal":"rozwiązywali","nonpersonal":"rozwiązywały"}},{"id":"rozwijac","lemma":"rozwijać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"rozwijam","ty":"rozwijasz","third":"rozwija","my":"rozwijamy","wy":"rozwijacie","plural":"rozwijają"},"past":{"masculine":"rozwijał","feminine":"rozwijała","neuter":"rozwijało","personal":"rozwijali","nonpersonal":"rozwijały"}},{"id":"siasc","lemma":"siąść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"siądę","ty":"siądziesz","third":"siądzie","my":"siądziemy","wy":"siądziecie","plural":"siądą"},"past":{"masculine":"siadł","feminine":"siadła","neuter":"siadło","personal":"siedli","nonpersonal":"siadły"}},{"id":"siedziec","lemma":"siedzieć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"siedzę","ty":"siedzisz","third":"siedzi","my":"siedzimy","wy":"siedzicie","plural":"siedzą"},"past":{"masculine":"siedział","feminine":"siedziała","neuter":"siedziało","personal":"siedzieli","nonpersonal":"siedziały"}},{"id":"siegnac","lemma":"sięgnąć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"sięgnę","ty":"sięgniesz","third":"sięgnie","my":"sięgniemy","wy":"sięgniecie","plural":"sięgną"},"past":{"masculine":"sięgnął","feminine":"sięgnęła","neuter":"sięgnęło","personal":"sięgnęli","nonpersonal":"sięgnęły"}},{"id":"skonczyc-sie","lemma":"skończyć się","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"skończę","ty":"skończysz","third":"skończy","my":"skończymy","wy":"skończycie","plural":"skończą"},"past":{"masculine":"skończył","feminine":"skończyła","neuter":"skończyło","personal":"skończyli","nonpersonal":"skończyły"}},{"id":"skorzystac","lemma":"skorzystać","aspect":"perfective","conjugation":"am-asz","future":{"ja":"skorzystam","ty":"skorzystasz","third":"skorzysta","my":"skorzystamy","wy":"skorzystacie","plural":"skorzystają"},"past":{"masculine":"skorzystał","feminine":"skorzystała","neuter":"skorzystało","personal":"skorzystali","nonpersonal":"skorzystały"}},{"id":"sluchac","lemma":"słuchać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"słucham","ty":"słuchasz","third":"słucha","my":"słuchamy","wy":"słuchacie","plural":"słuchają"},"past":{"masculine":"słuchał","feminine":"słuchała","neuter":"słuchało","personal":"słuchali","nonpersonal":"słuchały"}},{"id":"slyszec","lemma":"słyszeć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"słyszę","ty":"słyszysz","third":"słyszy","my":"słyszymy","wy":"słyszycie","plural":"słyszą"},"past":{"masculine":"słyszał","feminine":"słyszała","neuter":"słyszało","personal":"słyszeli","nonpersonal":"słyszały"}},{"id":"spac","lemma":"spać","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"śpię","ty":"śpisz","third":"śpi","my":"śpimy","wy":"śpicie","plural":"śpią"},"past":{"masculine":"spał","feminine":"spała","neuter":"spało","personal":"spali","nonpersonal":"spały"}},{"id":"spacerowac","lemma":"spacerować","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"spaceruję","ty":"spacerujesz","third":"spaceruje","my":"spacerujemy","wy":"spacerujecie","plural":"spacerują"},"past":{"masculine":"spacerował","feminine":"spacerowała","neuter":"spacerowało","personal":"spacerowali","nonpersonal":"spacerowały"}},{"id":"spakowac","lemma":"spakować","aspect":"perfective","conjugation":"e-esz","future":{"ja":"spakuję","ty":"spakujesz","third":"spakuje","my":"spakujemy","wy":"spakujecie","plural":"spakują"},"past":{"masculine":"spakował","feminine":"spakowała","neuter":"spakowało","personal":"spakowali","nonpersonal":"spakowały"}},{"id":"spedzac","lemma":"spędzać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"spędzam","ty":"spędzasz","third":"spędza","my":"spędzamy","wy":"spędzacie","plural":"spędzają"},"past":{"masculine":"spędzał","feminine":"spędzała","neuter":"spędzało","personal":"spędzali","nonpersonal":"spędzały"}},{"id":"spedzic","lemma":"spędzić","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"spędzę","ty":"spędzisz","third":"spędzi","my":"spędzimy","wy":"spędzicie","plural":"spędzą"},"past":{"masculine":"spędził","feminine":"spędziła","neuter":"spędziło","personal":"spędzili","nonpersonal":"spędziły"}},{"id":"spieszyc-sie","lemma":"spieszyć się","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"spieszę","ty":"spieszysz","third":"spieszy","my":"spieszymy","wy":"spieszycie","plural":"spieszą"},"past":{"masculine":"spieszył","feminine":"spieszyła","neuter":"spieszyło","personal":"spieszyli","nonpersonal":"spieszyły"}},{"id":"spojrzec","lemma":"spojrzeć","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"spojrzę","ty":"spojrzysz","third":"spojrzy","my":"spojrzymy","wy":"spojrzycie","plural":"spojrzą"},"past":{"masculine":"spojrzał","feminine":"spojrzała","neuter":"spojrzało","personal":"spojrzeli","nonpersonal":"spojrzały"}},{"id":"spotkac-sie","lemma":"spotkać się","aspect":"perfective","conjugation":"am-asz","future":{"ja":"spotkam","ty":"spotkasz","third":"spotka","my":"spotkamy","wy":"spotkacie","plural":"spotkają"},"past":{"masculine":"spotkał","feminine":"spotkała","neuter":"spotkało","personal":"spotkali","nonpersonal":"spotkały"}},{"id":"spoznic-sie","lemma":"spóźnić się","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"spóźnię","ty":"spóźnisz","third":"spóźni","my":"spóźnimy","wy":"spóźnicie","plural":"spóźnią"},"past":{"masculine":"spóźnił","feminine":"spóźniła","neuter":"spóźniło","personal":"spóźnili","nonpersonal":"spóźniły"}},{"id":"sprawdzac","lemma":"sprawdzać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"sprawdzam","ty":"sprawdzasz","third":"sprawdza","my":"sprawdzamy","wy":"sprawdzacie","plural":"sprawdzają"},"past":{"masculine":"sprawdzał","feminine":"sprawdzała","neuter":"sprawdzało","personal":"sprawdzali","nonpersonal":"sprawdzały"}},{"id":"stac-sie","lemma":"stać się","aspect":"perfective","conjugation":"e-esz","future":{"ja":"stanę","ty":"staniesz","third":"stanie","my":"staniemy","wy":"staniecie","plural":"staną"},"past":{"masculine":"stał","feminine":"stała","neuter":"stało","personal":"stali","nonpersonal":"stały"}},{"id":"stac","lemma":"stać","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"stoję","ty":"stoisz","third":"stoi","my":"stoimy","wy":"stoicie","plural":"stoją"},"past":{"masculine":"stał","feminine":"stała","neuter":"stało","personal":"stali","nonpersonal":"stały"}},{"id":"stracic","lemma":"stracić","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"stracę","ty":"stracisz","third":"straci","my":"stracimy","wy":"stracicie","plural":"stracą"},"past":{"masculine":"stracił","feminine":"straciła","neuter":"straciło","personal":"stracili","nonpersonal":"straciły"}},{"id":"stresowac-sie","lemma":"stresować się","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"stresuję","ty":"stresujesz","third":"stresuje","my":"stresujemy","wy":"stresujecie","plural":"stresują"},"past":{"masculine":"stresował","feminine":"stresowała","neuter":"stresowało","personal":"stresowali","nonpersonal":"stresowały"}},{"id":"szukac","lemma":"szukać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"szukam","ty":"szukasz","third":"szuka","my":"szukamy","wy":"szukacie","plural":"szukają"},"past":{"masculine":"szukał","feminine":"szukała","neuter":"szukało","personal":"szukali","nonpersonal":"szukały"}},{"id":"tanczyc","lemma":"tańczyć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"tańczę","ty":"tańczysz","third":"tańczy","my":"tańczymy","wy":"tańczycie","plural":"tańczą"},"past":{"masculine":"tańczył","feminine":"tańczyła","neuter":"tańczyło","personal":"tańczyli","nonpersonal":"tańczyły"}},{"id":"trwac","lemma":"trwać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"trwam","ty":"trwasz","third":"trwa","my":"trwamy","wy":"trwacie","plural":"trwają"},"past":{"masculine":"trwał","feminine":"trwała","neuter":"trwało","personal":"trwali","nonpersonal":"trwały"}},{"id":"uciec","lemma":"uciec","aspect":"perfective","conjugation":"e-esz","future":{"ja":"ucieknę","ty":"uciekniesz","third":"ucieknie","my":"uciekniemy","wy":"uciekniecie","plural":"uciekną"},"past":{"masculine":"uciekł","feminine":"uciekła","neuter":"uciekło","personal":"uciekli","nonpersonal":"uciekły"}},{"id":"uczyc-sie","lemma":"uczyć się","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"uczę","ty":"uczysz","third":"uczy","my":"uczymy","wy":"uczycie","plural":"uczą"},"past":{"masculine":"uczył","feminine":"uczyła","neuter":"uczyło","personal":"uczyli","nonpersonal":"uczyły"}},{"id":"ukrasc","lemma":"ukraść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"ukradnę","ty":"ukradniesz","third":"ukradnie","my":"ukradniemy","wy":"ukradniecie","plural":"ukradną"},"past":{"masculine":"ukradł","feminine":"ukradła","neuter":"ukradło","personal":"ukradli","nonpersonal":"ukradły"}},{"id":"umiec","lemma":"umieć","aspect":"imperfective","conjugation":"em-esz","present":{"ja":"umiem","ty":"umiesz","third":"umie","my":"umiemy","wy":"umiecie","plural":"umieją"},"past":{"masculine":"umiał","feminine":"umiała","neuter":"umiało","personal":"umieli","nonpersonal":"umiały"}},{"id":"umowic-sie","lemma":"umówić się","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"umówię","ty":"umówisz","third":"umówi","my":"umówimy","wy":"umówicie","plural":"umówią"},"past":{"masculine":"umówił","feminine":"umówiła","neuter":"umówiło","personal":"umówili","nonpersonal":"umówiły"}},{"id":"upasc","lemma":"upaść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"upadnę","ty":"upadniesz","third":"upadnie","my":"upadniemy","wy":"upadniecie","plural":"upadną"},"past":{"masculine":"upadł","feminine":"upadła","neuter":"upadło","personal":"upadli","nonpersonal":"upadły"}},{"id":"upiec","lemma":"upiec","aspect":"perfective","conjugation":"e-esz","future":{"ja":"upiekę","ty":"upieczesz","third":"upiecze","my":"upieczemy","wy":"upieczecie","plural":"upieką"},"past":{"masculine":"upiekł","feminine":"upiekła","neuter":"upiekło","personal":"upiekli","nonpersonal":"upiekły"}},{"id":"usiasc","lemma":"usiąść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"usiądę","ty":"usiądziesz","third":"usiądzie","my":"usiądziemy","wy":"usiądziecie","plural":"usiądą"},"past":{"masculine":"usiadł","feminine":"usiadła","neuter":"usiadło","personal":"usiedli","nonpersonal":"usiadły"}},{"id":"usmiechnac-sie","lemma":"uśmiechnąć się","aspect":"perfective","conjugation":"e-esz","future":{"ja":"uśmiechnę","ty":"uśmiechniesz","third":"uśmiechnie","my":"uśmiechniemy","wy":"uśmiechniecie","plural":"uśmiechną"},"past":{"masculine":"uśmiechnął","feminine":"uśmiechnęła","neuter":"uśmiechnęło","personal":"uśmiechnęli","nonpersonal":"uśmiechnęły"}},{"id":"uwielbiac","lemma":"uwielbiać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"uwielbiam","ty":"uwielbiasz","third":"uwielbia","my":"uwielbiamy","wy":"uwielbiacie","plural":"uwielbiają"},"past":{"masculine":"uwielbiał","feminine":"uwielbiała","neuter":"uwielbiało","personal":"uwielbiali","nonpersonal":"uwielbiały"}},{"id":"wejsc","lemma":"wejść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"wejdę","ty":"wejdziesz","third":"wejdzie","my":"wejdziemy","wy":"wejdziecie","plural":"wejdą"},"past":{"masculine":"wszedł","feminine":"weszła","neuter":"weszło","personal":"weszli","nonpersonal":"weszły"}},{"id":"westchnac","lemma":"westchnąć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"westchnę","ty":"westchniesz","third":"westchnie","my":"westchniemy","wy":"westchniecie","plural":"westchną"},"past":{"masculine":"westchnął","feminine":"westchnęła","neuter":"westchnęło","personal":"westchnęli","nonpersonal":"westchnęły"}},{"id":"widziec","lemma":"widzieć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"widzę","ty":"widzisz","third":"widzi","my":"widzimy","wy":"widzicie","plural":"widzą"},"past":{"masculine":"widział","feminine":"widziała","neuter":"widziało","personal":"widzieli","nonpersonal":"widziały"}},{"id":"wiedziec","lemma":"wiedzieć","aspect":"imperfective","conjugation":"em-esz","present":{"ja":"wiem","ty":"wiesz","third":"wie","my":"wiemy","wy":"wiecie","plural":"wiedzą"},"past":{"masculine":"wiedział","feminine":"wiedziała","neuter":"wiedziało","personal":"wiedzieli","nonpersonal":"wiedziały"}},{"id":"wierzyc","lemma":"wierzyć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"wierzę","ty":"wierzysz","third":"wierzy","my":"wierzymy","wy":"wierzycie","plural":"wierzą"},"past":{"masculine":"wierzył","feminine":"wierzyła","neuter":"wierzyło","personal":"wierzyli","nonpersonal":"wierzyły"}},{"id":"wiezc","lemma":"wieźć","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"wiozę","ty":"wieziesz","third":"wiezie","my":"wieziemy","wy":"wieziecie","plural":"wiozą"},"past":{"masculine":"wiózł","feminine":"wiozła","neuter":"wiozło","personal":"wieźli","nonpersonal":"wiozły"},"pastMasculineStem":"wiozł"},{"id":"wisiec","lemma":"wisieć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"wiszę","ty":"wisisz","third":"wisi","my":"wisimy","wy":"wisicie","plural":"wiszą"},"past":{"masculine":"wisiał","feminine":"wisiała","neuter":"wisiało","personal":"wisieli","nonpersonal":"wisiały"}},{"id":"wolec","lemma":"woleć","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"wolę","ty":"wolisz","third":"woli","my":"wolimy","wy":"wolicie","plural":"wolą"},"past":{"masculine":"wolał","feminine":"wolała","neuter":"wolało","personal":"woleli","nonpersonal":"wolały"}},{"id":"wpasc","lemma":"wpaść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"wpadnę","ty":"wpadniesz","third":"wpadnie","my":"wpadniemy","wy":"wpadniecie","plural":"wpadną"},"past":{"masculine":"wpadł","feminine":"wpadła","neuter":"wpadło","personal":"wpadli","nonpersonal":"wpadły"}},{"id":"wrocic","lemma":"wrócić","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"wrócę","ty":"wrócisz","third":"wróci","my":"wrócimy","wy":"wrócicie","plural":"wrócą"},"past":{"masculine":"wrócił","feminine":"wróciła","neuter":"wróciło","personal":"wrócili","nonpersonal":"wróciły"}},{"id":"wsiadac","lemma":"wsiadać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"wsiadam","ty":"wsiadasz","third":"wsiada","my":"wsiadamy","wy":"wsiadacie","plural":"wsiadają"},"past":{"masculine":"wsiadał","feminine":"wsiadała","neuter":"wsiadało","personal":"wsiadali","nonpersonal":"wsiadały"}},{"id":"wsiasc","lemma":"wsiąść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"wsiądę","ty":"wsiądziesz","third":"wsiądzie","my":"wsiądziemy","wy":"wsiądziecie","plural":"wsiądą"},"past":{"masculine":"wsiadł","feminine":"wsiadła","neuter":"wsiadło","personal":"wsiedli","nonpersonal":"wsiadły"}},{"id":"wstac","lemma":"wstać","aspect":"perfective","conjugation":"e-esz","future":{"ja":"wstanę","ty":"wstaniesz","third":"wstanie","my":"wstaniemy","wy":"wstaniecie","plural":"wstaną"},"past":{"masculine":"wstał","feminine":"wstała","neuter":"wstało","personal":"wstali","nonpersonal":"wstały"}},{"id":"wybrac","lemma":"wybrać","aspect":"perfective","conjugation":"e-esz","future":{"ja":"wybiorę","ty":"wybierzesz","third":"wybierze","my":"wybierzemy","wy":"wybierzecie","plural":"wybiorą"},"past":{"masculine":"wybrał","feminine":"wybrała","neuter":"wybrało","personal":"wybrali","nonpersonal":"wybrały"}},{"id":"wychodzic","lemma":"wychodzić","aspect":"imperfective","conjugation":"e-isz-ysz","present":{"ja":"wychodzę","ty":"wychodzisz","third":"wychodzi","my":"wychodzimy","wy":"wychodzicie","plural":"wychodzą"},"past":{"masculine":"wychodził","feminine":"wychodziła","neuter":"wychodziło","personal":"wychodzili","nonpersonal":"wychodziły"}},{"id":"wygladac","lemma":"wyglądać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"wyglądam","ty":"wyglądasz","third":"wygląda","my":"wyglądamy","wy":"wyglądacie","plural":"wyglądają"},"past":{"masculine":"wyglądał","feminine":"wyglądała","neuter":"wyglądało","personal":"wyglądali","nonpersonal":"wyglądały"}},{"id":"wyjac","lemma":"wyjąć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"wyjmę","ty":"wyjmiesz","third":"wyjmie","my":"wyjmiemy","wy":"wyjmiecie","plural":"wyjmą"},"past":{"masculine":"wyjął","feminine":"wyjęła","neuter":"wyjęło","personal":"wyjęli","nonpersonal":"wyjęły"}},{"id":"wyjsc","lemma":"wyjść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"wyjdę","ty":"wyjdziesz","third":"wyjdzie","my":"wyjdziemy","wy":"wyjdziecie","plural":"wyjdą"},"past":{"masculine":"wyszedł","feminine":"wyszła","neuter":"wyszło","personal":"wyszli","nonpersonal":"wyszły"}},{"id":"wynajac","lemma":"wynająć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"wynajmę","ty":"wynajmiesz","third":"wynajmie","my":"wynajmiemy","wy":"wynajmiecie","plural":"wynajmą"},"past":{"masculine":"wynajął","feminine":"wynajęła","neuter":"wynajęło","personal":"wynajęli","nonpersonal":"wynajęły"}},{"id":"wynalezc","lemma":"wynaleźć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"wynajdę","ty":"wynajdziesz","third":"wynajdzie","my":"wynajdziemy","wy":"wynajdziecie","plural":"wynajdą"},"past":{"masculine":"wynalazł","feminine":"wynalazła","neuter":"wynalazło","personal":"wynaleźli","nonpersonal":"wynalazły"}},{"id":"wyniesc","lemma":"wynieść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"wyniosę","ty":"wyniesiesz","third":"wyniesie","my":"wyniesiemy","wy":"wyniesiecie","plural":"wyniosą"},"past":{"masculine":"wyniósł","feminine":"wyniosła","neuter":"wyniosło","personal":"wynieśli","nonpersonal":"wyniosły"},"pastMasculineStem":"wyniosł"},{"id":"wypasc","lemma":"wypaść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"wypadnę","ty":"wypadniesz","third":"wypadnie","my":"wypadniemy","wy":"wypadniecie","plural":"wypadną"},"past":{"masculine":"wypadł","feminine":"wypadła","neuter":"wypadło","personal":"wypadli","nonpersonal":"wypadły"}},{"id":"wysiasc","lemma":"wysiąść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"wysiądę","ty":"wysiądziesz","third":"wysiądzie","my":"wysiądziemy","wy":"wysiądziecie","plural":"wysiądą"},"past":{"masculine":"wysiadł","feminine":"wysiadła","neuter":"wysiadło","personal":"wysiedli","nonpersonal":"wysiadły"}},{"id":"wziac","lemma":"wziąć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"wezmę","ty":"weźmiesz","third":"weźmie","my":"weźmiemy","wy":"weźmiecie","plural":"wezmą"},"past":{"masculine":"wziął","feminine":"wzięła","neuter":"wzięło","personal":"wzięli","nonpersonal":"wzięły"}},{"id":"zachorowac","lemma":"zachorować","aspect":"perfective","conjugation":"e-esz","future":{"ja":"zachoruję","ty":"zachorujesz","third":"zachoruje","my":"zachorujemy","wy":"zachorujecie","plural":"zachorują"},"past":{"masculine":"zachorował","feminine":"zachorowała","neuter":"zachorowało","personal":"zachorowali","nonpersonal":"zachorowały"}},{"id":"zachowac","lemma":"zachować","aspect":"perfective","conjugation":"am-asz","future":{"ja":"zachowam","ty":"zachowasz","third":"zachowa","my":"zachowamy","wy":"zachowacie","plural":"zachowają"},"past":{"masculine":"zachował","feminine":"zachowała","neuter":"zachowało","personal":"zachowali","nonpersonal":"zachowały"}},{"id":"zaczac","lemma":"zacząć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"zacznę","ty":"zaczniesz","third":"zacznie","my":"zaczniemy","wy":"zaczniecie","plural":"zaczną"},"past":{"masculine":"zaczął","feminine":"zaczęła","neuter":"zaczęło","personal":"zaczęli","nonpersonal":"zaczęły"}},{"id":"zadawac","lemma":"zadawać","aspect":"imperfective","conjugation":"e-esz","present":{"ja":"zadaję","ty":"zadajesz","third":"zadaje","my":"zadajemy","wy":"zadajecie","plural":"zadają"},"past":{"masculine":"zadawał","feminine":"zadawała","neuter":"zadawało","personal":"zadawali","nonpersonal":"zadawały"}},{"id":"zadzwonic","lemma":"zadzwonić","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"zadzwonię","ty":"zadzwonisz","third":"zadzwoni","my":"zadzwonimy","wy":"zadzwonicie","plural":"zadzwonią"},"past":{"masculine":"zadzwonił","feminine":"zadzwoniła","neuter":"zadzwoniło","personal":"zadzwonili","nonpersonal":"zadzwoniły"}},{"id":"zajac","lemma":"zająć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"zajmę","ty":"zajmiesz","third":"zajmie","my":"zajmiemy","wy":"zajmiecie","plural":"zajmą"},"past":{"masculine":"zajął","feminine":"zajęła","neuter":"zajęło","personal":"zajęli","nonpersonal":"zajęły"}},{"id":"zamknac","lemma":"zamknąć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"zamknę","ty":"zamkniesz","third":"zamknie","my":"zamkniemy","wy":"zamkniecie","plural":"zamkną"},"past":{"masculine":"zamknął","feminine":"zamknęła","neuter":"zamknęło","personal":"zamknęli","nonpersonal":"zamknęły"}},{"id":"zamowic","lemma":"zamówić","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"zamówię","ty":"zamówisz","third":"zamówi","my":"zamówimy","wy":"zamówicie","plural":"zamówią"},"past":{"masculine":"zamówił","feminine":"zamówiła","neuter":"zamówiło","personal":"zamówili","nonpersonal":"zamówiły"}},{"id":"zaniesc","lemma":"zanieść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"zaniosę","ty":"zaniesiesz","third":"zaniesie","my":"zaniesiemy","wy":"zaniesiecie","plural":"zaniosą"},"past":{"masculine":"zaniósł","feminine":"zaniosła","neuter":"zaniosło","personal":"zanieśli","nonpersonal":"zaniosły"},"pastMasculineStem":"zaniosł"},{"id":"zapamietac","lemma":"zapamiętać","aspect":"perfective","conjugation":"am-asz","future":{"ja":"zapamiętam","ty":"zapamiętasz","third":"zapamięta","my":"zapamiętamy","wy":"zapamiętacie","plural":"zapamiętają"},"past":{"masculine":"zapamiętał","feminine":"zapamiętała","neuter":"zapamiętało","personal":"zapamiętali","nonpersonal":"zapamiętały"}},{"id":"zapiac","lemma":"zapiąć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"zapnę","ty":"zapniesz","third":"zapnie","my":"zapniemy","wy":"zapniecie","plural":"zapną"},"past":{"masculine":"zapiął","feminine":"zapięła","neuter":"zapięło","personal":"zapięli","nonpersonal":"zapięły"}},{"id":"zapomniec","lemma":"zapomnieć","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"zapomnę","ty":"zapomnisz","third":"zapomni","my":"zapomnimy","wy":"zapomnicie","plural":"zapomną"},"past":{"masculine":"zapomniał","feminine":"zapomniała","neuter":"zapomniało","personal":"zapomnieli","nonpersonal":"zapomniały"}},{"id":"zaproponowac","lemma":"zaproponować","aspect":"perfective","conjugation":"e-esz","future":{"ja":"zaproponuję","ty":"zaproponujesz","third":"zaproponuje","my":"zaproponujemy","wy":"zaproponujecie","plural":"zaproponują"},"past":{"masculine":"zaproponował","feminine":"zaproponowała","neuter":"zaproponowało","personal":"zaproponowali","nonpersonal":"zaproponowały"}},{"id":"zaprosic","lemma":"zaprosić","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"zaproszę","ty":"zaprosisz","third":"zaprosi","my":"zaprosimy","wy":"zaprosicie","plural":"zaproszą"},"past":{"masculine":"zaprosił","feminine":"zaprosiła","neuter":"zaprosiło","personal":"zaprosili","nonpersonal":"zaprosiły"}},{"id":"zapytac","lemma":"zapytać","aspect":"perfective","conjugation":"am-asz","future":{"ja":"zapytam","ty":"zapytasz","third":"zapyta","my":"zapytamy","wy":"zapytacie","plural":"zapytają"},"past":{"masculine":"zapytał","feminine":"zapytała","neuter":"zapytało","personal":"zapytali","nonpersonal":"zapytały"}},{"id":"zarezerwowac","lemma":"zarezerwować","aspect":"perfective","conjugation":"e-esz","future":{"ja":"zarezerwuję","ty":"zarezerwujesz","third":"zarezerwuje","my":"zarezerwujemy","wy":"zarezerwujecie","plural":"zarezerwują"},"past":{"masculine":"zarezerwował","feminine":"zarezerwowała","neuter":"zarezerwowało","personal":"zarezerwowali","nonpersonal":"zarezerwowały"}},{"id":"zasnac","lemma":"zasnąć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"zasnę","ty":"zaśniesz","third":"zaśnie","my":"zaśniemy","wy":"zaśniecie","plural":"zasną"},"past":{"masculine":"zasnął","feminine":"zasnęła","neuter":"zasnęło","personal":"zasnęli","nonpersonal":"zasnęły"}},{"id":"zaznaczac","lemma":"zaznaczać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"zaznaczam","ty":"zaznaczasz","third":"zaznacza","my":"zaznaczamy","wy":"zaznaczacie","plural":"zaznaczają"},"past":{"masculine":"zaznaczał","feminine":"zaznaczała","neuter":"zaznaczało","personal":"zaznaczali","nonpersonal":"zaznaczały"}},{"id":"zbudowac","lemma":"zbudować","aspect":"perfective","conjugation":"e-esz","future":{"ja":"zbuduję","ty":"zbudujesz","third":"zbuduje","my":"zbudujemy","wy":"zbudujecie","plural":"zbudują"},"past":{"masculine":"zbudował","feminine":"zbudowała","neuter":"zbudowało","personal":"zbudowali","nonpersonal":"zbudowały"}},{"id":"zdac","lemma":"zdać","aspect":"perfective","conjugation":"am-asz","future":{"ja":"zdam","ty":"zdasz","third":"zda","my":"zdamy","wy":"zdacie","plural":"zdadzą"},"past":{"masculine":"zdał","feminine":"zdała","neuter":"zdało","personal":"zdali","nonpersonal":"zdały"}},{"id":"zdarzac-sie","lemma":"zdarzać się","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"zdarzam","ty":"zdarzasz","third":"zdarza","my":"zdarzamy","wy":"zdarzacie","plural":"zdarzają"},"past":{"masculine":"zdarzał","feminine":"zdarzała","neuter":"zdarzało","personal":"zdarzali","nonpersonal":"zdarzały"}},{"id":"zdjac","lemma":"zdjąć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"zdejmę","ty":"zdejmiesz","third":"zdejmie","my":"zdejmiemy","wy":"zdejmiecie","plural":"zdejmą"},"past":{"masculine":"zdjął","feminine":"zdjęła","neuter":"zdjęło","personal":"zdjęli","nonpersonal":"zdjęły"}},{"id":"zejsc","lemma":"zejść","aspect":"perfective","conjugation":"e-esz","future":{"ja":"zejdę","ty":"zejdziesz","third":"zejdzie","my":"zejdziemy","wy":"zejdziecie","plural":"zejdą"},"past":{"masculine":"zszedł","feminine":"zeszła","neuter":"zeszło","personal":"zeszli","nonpersonal":"zeszły"}},{"id":"zjesc","lemma":"zjeść","aspect":"perfective","conjugation":"em-esz","future":{"ja":"zjem","ty":"zjesz","third":"zje","my":"zjemy","wy":"zjecie","plural":"zjedzą"},"past":{"masculine":"zjadł","feminine":"zjadła","neuter":"zjadło","personal":"zjedli","nonpersonal":"zjadły"}},{"id":"znalezc","lemma":"znaleźć","aspect":"perfective","conjugation":"e-esz","future":{"ja":"znajdę","ty":"znajdziesz","third":"znajdzie","my":"znajdziemy","wy":"znajdziecie","plural":"znajdą"},"past":{"masculine":"znalazł","feminine":"znalazła","neuter":"znalazło","personal":"znaleźli","nonpersonal":"znalazły"}},{"id":"zobaczyc","lemma":"zobaczyć","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"zobaczę","ty":"zobaczysz","third":"zobaczy","my":"zobaczymy","wy":"zobaczycie","plural":"zobaczą"},"past":{"masculine":"zobaczył","feminine":"zobaczyła","neuter":"zobaczyło","personal":"zobaczyli","nonpersonal":"zobaczyły"}},{"id":"zrobic","lemma":"zrobić","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"zrobię","ty":"zrobisz","third":"zrobi","my":"zrobimy","wy":"zrobicie","plural":"zrobią"},"past":{"masculine":"zrobił","feminine":"zrobiła","neuter":"zrobiło","personal":"zrobili","nonpersonal":"zrobiły"}},{"id":"zrozumiec","lemma":"zrozumieć","aspect":"perfective","conjugation":"em-esz","future":{"ja":"zrozumiem","ty":"zrozumiesz","third":"zrozumie","my":"zrozumiemy","wy":"zrozumiecie","plural":"zrozumieją"},"past":{"masculine":"zrozumiał","feminine":"zrozumiała","neuter":"zrozumiało","personal":"zrozumieli","nonpersonal":"zrozumiały"}},{"id":"zwiedzac","lemma":"zwiedzać","aspect":"imperfective","conjugation":"am-asz","present":{"ja":"zwiedzam","ty":"zwiedzasz","third":"zwiedza","my":"zwiedzamy","wy":"zwiedzacie","plural":"zwiedzają"},"past":{"masculine":"zwiedzał","feminine":"zwiedzała","neuter":"zwiedzało","personal":"zwiedzali","nonpersonal":"zwiedzały"}},{"id":"zwiedzic","lemma":"zwiedzić","aspect":"perfective","conjugation":"e-isz-ysz","future":{"ja":"zwiedzę","ty":"zwiedzisz","third":"zwiedzi","my":"zwiedzimy","wy":"zwiedzicie","plural":"zwiedzą"},"past":{"masculine":"zwiedził","feminine":"zwiedziła","neuter":"zwiedziło","personal":"zwiedzili","nonpersonal":"zwiedziły"}}]</script>
+  <script>const conjugations = {
+  'e-esz': 'I · −ę / −esz',
+  'e-isz-ysz': 'II · −ę / −isz, −ysz',
+  'am-asz': 'III · −am / −asz',
+  'em-esz': 'IV · −em / −esz',
+  irregular: null,
+};
+
+const exerciseSteps = ['simple', 'past'];
+
+const simpleKeys = ['ja', 'ty', 'third', 'my', 'wy', 'plural'];
+const pastKeys = ['masculine', 'feminine', 'neuter', 'personal', 'nonpersonal'];
+
+const simple = [
+  ['ja', 'ja'], ['ty', 'ty'], ['on / ona / ono', 'third'],
+  ['my', 'my'], ['wy', 'wy'], ['oni / one', 'plural'],
+];
+
+const gendered = [
+  ['ja', 'ja', 'masculine', 'em'], ['ja', 'ja', 'feminine', 'm'],
+  ['ty', 'ty', 'masculine', 'eś'], ['ty', 'ty', 'feminine', 'ś'],
+  ['on', 'third', 'masculine'], ['ona', 'third', 'feminine'], ['ono', 'third', 'neuter'],
+  ['my', 'my', 'personal', 'śmy'], ['my', 'my', 'nonpersonal', 'śmy'],
+  ['wy', 'wy', 'personal', 'ście'], ['wy', 'wy', 'nonpersonal', 'ście'],
+  ['oni', 'plural', 'personal'], ['one', 'plural', 'nonpersonal'],
+];
+
+function answerRows(verb, step) {
+  const reflexive = verb.lemma.endsWith(' się');
+  const isPast = step === 'past';
+  const simpleForms = verb.present ?? verb.future;
+  return (isPast ? gendered : simple).map(([person, personKey, genderKey, ending = ''], index) => {
+    const regularForm = isPast ? verb.past[genderKey] : simpleForms[personKey];
+    const form = isPast && genderKey === 'masculine' && ending
+      ? verb.pastMasculineStem ?? regularForm
+      : regularForm;
+    const base = form + ending;
+    const answers = reflexive ? [`${base} się`, base, `się ${base}`] : [base];
+    const gender = personKey === 'third' ? '' : genderKey ?? '';
+    return { index, person, personKey, gender, answers, plural: ['my', 'wy', 'plural'].includes(personKey) };
+  });
+}
+
+function normalizeAnswer(value) {
+  return value.normalize('NFC').toLocaleLowerCase('pl').trim().replace(/\s+/gu, ' ');
+}
+
+function makeDeck(ids, previous, random = Math.random) {
+  const result = [...ids];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  if (result.length > 1 && result[0] === previous) {
+    const j = 1 + Math.floor(random() * (result.length - 1));
+    [result[0], result[j]] = [result[j], result[0]];
+  }
+  return result;
+}
+
+const messages = {
+  ru: {
+    title: 'Польские глаголы',
+    description: 'Тренажёр польских глаголов. Простые личные формы и прошедшее время.',
+    settings: 'Настройки',
+    language: 'Язык интерфейса',
+    nextVerbForms: 'Формы для следующих глаголов',
+    simple: 'Простые формы',
+    present: 'Настоящее время',
+    past: 'Прошедшее время',
+    tabAutofill: 'Подстановка по Tab',
+    steps: 'Этапы задания',
+    conjugation: 'Спряжение',
+    chooseConjugation: 'Выберите спряжение',
+    simpleConjugationHint: 'Ориентируйтесь на простые формы ja и ty.',
+    presentConjugationHint: 'Ориентируйтесь на формы ja и ty настоящего времени.',
+    irregular: 'Особое спряжение',
+    reflexiveHint: 'się можно опустить.',
+    singular: 'Единственное число',
+    plural: 'Множественное число',
+    masculine: 'мужской род',
+    feminine: 'женский род',
+    personal: 'мужсколичный род',
+    nonpersonal: 'немужсколичный род',
+    imperfective: 'Несовершенный вид',
+    perfective: 'Совершенный вид',
+    check: 'Проверить',
+    continue: 'Продолжить',
+    nextVerb: 'Следующий глагол',
+    verbCompleted: 'Глагол пройден.',
+    allCorrect: 'Всё верно.',
+    chooseFirst: 'Сначала выберите спряжение.',
+    chooseAnother: 'Выберите другой вариант.',
+    fixFields: count => `Исправьте отмеченные поля (${count}).`,
+    fillRemaining: 'Заполните оставшиеся поля.',
+    checkAnswers: 'Проверьте ответы.',
+    progress: 'Прогресс',
+    completedVerbs: 'Пройденные глаголы',
+    completedOf: total => `из ${total} пройдено`,
+    noMistakes: 'Без ошибок',
+    withMistakes: 'Были ошибки',
+    history: 'История глаголов',
+    historyMistakes: count => `С ошибками · ${count}`,
+    historyEmpty: 'Здесь появятся результаты проверок.',
+    exportMistakes: 'Экспорт ошибок',
+    exportEmpty: 'Здесь появятся неверные ответы после проверки форм.',
+    mistakeList: 'Список ошибок',
+    copy: 'Копировать',
+    download: 'Скачать .txt',
+    copied: 'Список скопирован.',
+    copyManually: 'Текст выделен. Скопируйте его через меню браузера или клавиатурой.',
+    storageNote: 'Прогресс сохраняется в этом браузере.',
+    storageUnavailable: 'Хранилище браузера недоступно. Прогресс сбросится при перезагрузке страницы.',
+    storageHelpTitle: 'Данные в браузере',
+    storageHelpIntro: 'Тренажёр сохраняет:',
+    storageHelpSettings: 'Язык интерфейса, выбранные виды заданий и настройку подстановки по Tab.',
+    storageHelpDraft: 'Текущее задание, введённые ответы и результаты их проверки.',
+    storageHelpProgress: 'Историю прохождения и журнал ошибок с правильными и введёнными формами.',
+    storageHelpLocal: 'Эти данные хранятся только локально в этом браузере. Тренажёр не отправляет их на сервер.',
+    close: 'Закрыть',
+    chooseOneForm: 'Выберите хотя бы один вид форм.',
+    settingsNextVerb: 'Применится со следующего глагола.',
+  },
+  en: {
+    title: 'Polish verbs',
+    description: 'Practice Polish verb conjugation in simple personal forms and the past tense.',
+    settings: 'Settings',
+    language: 'Interface language',
+    nextVerbForms: 'Forms for upcoming verbs',
+    simple: 'Simple forms',
+    present: 'Present tense',
+    past: 'Past tense',
+    tabAutofill: 'Autofill with Tab',
+    steps: 'Exercise steps',
+    conjugation: 'Conjugation',
+    chooseConjugation: 'Choose a conjugation',
+    simpleConjugationHint: 'Use the simple forms for ja and ty.',
+    presentConjugationHint: 'Use the present-tense forms for ja and ty.',
+    irregular: 'Irregular conjugation',
+    reflexiveHint: 'You can omit się.',
+    singular: 'Singular',
+    plural: 'Plural',
+    masculine: 'masculine',
+    feminine: 'feminine',
+    personal: 'masculine-personal',
+    nonpersonal: 'non-masculine-personal',
+    imperfective: 'Imperfective aspect',
+    perfective: 'Perfective aspect',
+    check: 'Check',
+    continue: 'Continue',
+    nextVerb: 'Next verb',
+    verbCompleted: 'Verb completed.',
+    allCorrect: 'All correct.',
+    chooseFirst: 'Choose a conjugation first.',
+    chooseAnother: 'Choose a different option.',
+    fixFields: count => `Correct the highlighted answers (${count}).`,
+    fillRemaining: 'Fill in the remaining fields.',
+    checkAnswers: 'Check your answers.',
+    progress: 'Progress',
+    completedVerbs: 'Completed verbs',
+    completedOf: total => `of ${total} completed`,
+    noMistakes: 'No mistakes',
+    withMistakes: 'With mistakes',
+    history: 'Verb history',
+    historyMistakes: count => `With mistakes · ${count}`,
+    historyEmpty: 'Your results will appear here.',
+    exportMistakes: 'Export mistakes',
+    exportEmpty: 'Incorrect answers will appear here after you check the forms.',
+    mistakeList: 'Mistake list',
+    copy: 'Copy',
+    download: 'Download .txt',
+    copied: 'List copied.',
+    copyManually: 'Text selected. Copy it using the browser menu or your keyboard.',
+    storageNote: 'Progress is saved in this browser.',
+    storageUnavailable: 'Browser storage is unavailable. Progress will reset when you reload the page.',
+    storageHelpTitle: 'Data stored in your browser',
+    storageHelpIntro: 'The trainer saves:',
+    storageHelpSettings: 'Your interface language, selected exercise types, and Tab autofill preference.',
+    storageHelpDraft: 'The current exercise, your answers, and their results.',
+    storageHelpProgress: 'Your progress history and mistake log with the correct forms and the forms you entered.',
+    storageHelpLocal: 'This data is stored locally in this browser only. The trainer does not send it to a server.',
+    close: 'Close',
+    chooseOneForm: 'Choose at least one type of form.',
+    settingsNextVerb: 'Applies from the next verb.',
+  },
+  pl: {
+    title: 'Polskie czasowniki',
+    description: 'Ćwicz odmianę polskich czasowników w prostych formach osobowych i w czasie przeszłym.',
+    settings: 'Ustawienia',
+    language: 'Język interfejsu',
+    nextVerbForms: 'Formy dla kolejnych czasowników',
+    simple: 'Formy proste',
+    present: 'Czas teraźniejszy',
+    past: 'Czas przeszły',
+    tabAutofill: 'Uzupełnianie klawiszem Tab',
+    steps: 'Etapy ćwiczenia',
+    conjugation: 'Koniugacja',
+    chooseConjugation: 'Wybierz koniugację',
+    simpleConjugationHint: 'Kieruj się prostymi formami dla ja i ty.',
+    presentConjugationHint: 'Kieruj się formami czasu teraźniejszego dla ja i ty.',
+    irregular: 'Odmiana nieregularna',
+    reflexiveHint: 'Możesz pominąć się.',
+    singular: 'Liczba pojedyncza',
+    plural: 'Liczba mnoga',
+    masculine: 'rodzaj męski',
+    feminine: 'rodzaj żeński',
+    personal: 'męskoosobowy',
+    nonpersonal: 'niemęskoosobowy',
+    imperfective: 'Aspekt niedokonany',
+    perfective: 'Aspekt dokonany',
+    check: 'Sprawdź',
+    continue: 'Dalej',
+    nextVerb: 'Następny czasownik',
+    verbCompleted: 'Czasownik zaliczony.',
+    allCorrect: 'Wszystkie odpowiedzi są poprawne.',
+    chooseFirst: 'Najpierw wybierz koniugację.',
+    chooseAnother: 'Wybierz inną opcję.',
+    fixFields: count => `Popraw zaznaczone odpowiedzi (${count}).`,
+    fillRemaining: 'Uzupełnij pozostałe pola.',
+    checkAnswers: 'Sprawdź odpowiedzi.',
+    progress: 'Postępy',
+    completedVerbs: 'Zaliczone czasowniki',
+    completedOf: total => `z ${total} zaliczonych`,
+    noMistakes: 'Bez błędów',
+    withMistakes: 'Z błędami',
+    history: 'Historia czasowników',
+    historyMistakes: count => `Z błędami · ${count}`,
+    historyEmpty: 'Tutaj pojawią się wyniki.',
+    exportMistakes: 'Eksport błędów',
+    exportEmpty: 'Po sprawdzeniu form pojawią się tutaj błędne odpowiedzi.',
+    mistakeList: 'Lista błędów',
+    copy: 'Kopiuj',
+    download: 'Pobierz .txt',
+    copied: 'Lista została skopiowana.',
+    copyManually: 'Tekst został zaznaczony. Skopiuj go za pomocą menu przeglądarki lub klawiatury.',
+    storageNote: 'Postępy są zapisywane w tej przeglądarce.',
+    storageUnavailable: 'Pamięć przeglądarki jest niedostępna. Odświeżenie strony zresetuje postępy.',
+    storageHelpTitle: 'Dane w przeglądarce',
+    storageHelpIntro: 'Trenażer zapisuje:',
+    storageHelpSettings: 'Język interfejsu, wybrane rodzaje ćwiczeń i ustawienie uzupełniania klawiszem Tab.',
+    storageHelpDraft: 'Bieżące ćwiczenie, wpisane odpowiedzi i wyniki ich sprawdzenia.',
+    storageHelpProgress: 'Historię postępów oraz listę błędów z poprawnymi i wpisanymi formami.',
+    storageHelpLocal: 'Te dane są zapisywane wyłącznie lokalnie w tej przeglądarce. Trenażer nie wysyła ich na serwer.',
+    close: 'Zamknij',
+    chooseOneForm: 'Wybierz co najmniej jeden rodzaj form.',
+    settingsNextVerb: 'Zmiana zacznie obowiązywać od następnego czasownika.',
+  },
+};
+
+
+const verbs = JSON.parse(document.getElementById('verb-database').textContent);
+const verbById = new Map(verbs.map(verb => [verb.id, verb]));
+const storageKey = 'pverbs.progress.v1';
+const byId = id => document.getElementById(id);
+const form = byId('exercise-form');
+const body = byId('exercise-body');
+const feedback = byId('feedback');
+const action = byId('action');
+const settingsFields = byId('settings-fields');
+const languagePicker = byId('interface-language');
+const languageToggle = languagePicker.querySelector('summary');
+const languageButtons = languagePicker.querySelectorAll('button[data-language]');
+const currentFlag = byId('current-flag');
+const settingsStatus = byId('settings-status');
+const tabAutofill = byId('tab-autofill');
+const mistakeExport = byId('mistake-export');
+const mistakeText = byId('mistake-export-text');
+const downloadMistakes = byId('download-mistakes');
+const exportStatus = byId('mistake-export-status');
+let displayedMistakeCount = -1;
+let storageAvailable = true;
+let settingsMessage = '';
+let exportMessage = '';
+let needsConjugation = false;
+
+function mergeSavedAnswers(draft, verb) {
+  const tense = draft.tenses[draft.step - 1];
+  if (!tense || Math.max(draft.values.length, draft.results.length) !== 11
+    || answerRows(verb, tense).length !== 6) return;
+  const groups = [[0], [1], [2, 3, 4], [5, 6], [7, 8], [9, 10]];
+  const indices = groups.map(group => group.find(i => draft.results[i] === 'right')
+    ?? group.find(i => draft.values[i]?.trim()) ?? group[0]);
+  draft.values = indices.map(i => draft.values[i] ?? '');
+  draft.results = indices.map(i => draft.results[i] ?? '');
+}
+
+function recordRoundResult(history, draft) {
+  const finished = draft.solved && draft.step === draft.tenses.length;
+  const hasMistakes = draft.results.includes('wrong');
+  if (!hasMistakes && !finished) return;
+  const result = history[draft.id] ??= { completed: 0, clean: 0, errors: 0, updated: 0 };
+  result.updated = Date.now();
+  if (hasMistakes && !draft.hadError) {
+    draft.hadError = true;
+    result.errors += 1;
+  }
+  if (finished) {
+    result.completed += 1;
+    if (!draft.hadError) result.clean += 1;
+  }
+}
+
+function restoreDraft(draft, verb, history) {
+  if (!verb || !Array.isArray(draft.tenses) || !draft.tenses.length
+    || !Number.isInteger(draft.step) || draft.step < 0 || draft.step > draft.tenses.length
+    || typeof draft.solved !== 'boolean' || typeof draft.hadError !== 'boolean'
+    || !Array.isArray(draft.values) || !draft.values.every(value => typeof value === 'string')
+    || !Array.isArray(draft.results) || !draft.results.every(value => ['', 'right', 'wrong'].includes(value))
+    || !Number.isInteger(draft.checked) || draft.checked < 0) return null;
+
+  const alreadyCompleted = draft.solved && draft.step === draft.tenses.length;
+  // Keep a saved card's stage order, mapping old labels and dropping its auxiliary future.
+  const tenses = draft.tenses.map(tense => {
+    if (tense === 'present' || (tense === 'future' && verb.aspect === 'perfective')) return 'simple';
+    return tense;
+  }).filter(tense => tense !== 'future');
+  if (!tenses.length || new Set(tenses).size !== tenses.length
+    || !tenses.every(tense => exerciseSteps.includes(tense))) return null;
+  draft.tenses = tenses;
+  if (draft.step > tenses.length) {
+    const rows = answerRows(verb, tenses.at(-1));
+    Object.assign(draft, {
+      step: tenses.length, solved: true, values: rows.map(row => row.answers[0]),
+      results: rows.map(() => 'right'), lastWrongAnswers: [],
+    });
+  }
+  if (!alreadyCompleted && draft.solved && draft.step === tenses.length) recordRoundResult(history, draft);
+  mergeSavedAnswers(draft, verb);
+  if (draft.step > 0) {
+    draft.results = draft.results.map((result, index) => draft.values[index]?.trim() ? result : '');
+  }
+  return draft;
+}
+
+function readState() {
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(storageKey));
+  } catch {
+    // A damaged record or blocked storage should not stop an exercise.
+  }
+  const previousSettings = Array.isArray(saved?.selected) ? saved.selected : [];
+  const selected = exerciseSteps.filter(step => previousSettings.includes(step)
+    || (step === 'simple' && previousSettings.some(value => value === 'present' || value === 'future')));
+  const deck = Array.isArray(saved?.deck) ? [...new Set(saved.deck.filter(id => verbById.has(id)))] : [];
+  const history = Object.create(null);
+  for (const [id, result] of Object.entries(saved?.history ?? {})) {
+    if (verbById.has(id) && Number.isInteger(result?.completed) && Number.isInteger(result?.errors)
+      && Number.isInteger(result?.clean) && Number.isFinite(result?.updated)) history[id] = result;
+  }
+  const mistakes = Array.isArray(saved?.mistakes) ? saved.mistakes.filter(entry =>
+    Array.isArray(entry) && entry.length === 2 && typeof entry[0] === 'string'
+    && typeof entry[1] === 'string' && entry[1].trim()) : [];
+  const draft = saved?.draft;
+  const language = Object.hasOwn(messages, saved?.language) ? saved.language : 'pl';
+  return { language, selected: selected.length ? selected : exerciseSteps, tabAutofill: saved?.tabAutofill !== false,
+    deck, history, mistakes,
+    draft: restoreDraft(draft, verbById.get(draft?.id), history) };
+}
+
+const state = readState();
+
+function t(key, value) {
+  const message = messages[state.language][key];
+  return typeof message === 'function' ? message(value) : message;
+}
+
+function renderStorageNote() {
+  byId('storage-note').textContent = t(storageAvailable ? 'storageNote' : 'storageUnavailable');
+}
+
+function renderLanguage() {
+  document.documentElement.lang = state.language;
+  document.title = t('title');
+  document.querySelector('meta[name="description"]').content = t('description');
+  for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
+  for (const node of document.querySelectorAll('[data-i18n-aria-label]')) {
+    node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel));
+  }
+  for (const button of languageButtons) {
+    const active = button.dataset.language === state.language;
+    button.setAttribute('aria-pressed', String(active));
+    if (active) languageToggle.setAttribute('aria-label', `${t('language')} · ${button.getAttribute('aria-label')}`);
+  }
+  currentFlag.dataset.flag = state.language;
+  settingsStatus.textContent = settingsMessage ? t(settingsMessage) : '';
+  exportStatus.textContent = exportMessage ? t(exportMessage) : '';
+  renderStorageNote();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    storageAvailable = true;
+  } catch {
+    storageAvailable = false;
+  }
+  renderStorageNote();
+}
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function newDraft(previous) {
+  if (!state.deck.length) state.deck = makeDeck([...verbById.keys()], previous);
+  state.draft = {
+    id: state.deck.shift(), tenses: [...state.selected],
+    step: 0, solved: false, hadError: false, checked: 0, values: [], results: [],
+  };
+}
+
+function stepTitle(verb, tense) {
+  if (tense === 'past') return t('past');
+  return t(verb.aspect === 'perfective' ? 'simple' : 'present');
+}
+
+function renderSteps(verb, draft) {
+  const steps = [t('conjugation'), ...draft.tenses.map(tense => stepTitle(verb, tense))];
+  byId('exercise-steps').replaceChildren(...steps.map((title, index) => {
+    const step = element('span', 'step', title);
+    if (index === draft.step) step.setAttribute('aria-current', 'step');
+    if (index < draft.step) step.classList.add('done');
+    return step;
+  }));
+}
+
+function showConjugation(verb, draft) {
+  const group = element('fieldset');
+  group.append(
+    element('legend', '', t('chooseConjugation')),
+    element('p', 'task-note', t(verb.aspect === 'perfective' ? 'simpleConjugationHint' : 'presentConjugationHint')),
+  );
+  const options = element('div', 'choices');
+  for (const [value, label] of Object.entries(conjugations)) {
+    const choice = element('label', 'choice');
+    const radio = element('input');
+    Object.assign(radio, { type: 'radio', name: 'conjugation', value, checked: draft.values[0] === value, disabled: draft.solved });
+    if (radio.checked && draft.results[0]) choice.dataset.result = draft.results[0];
+    choice.append(radio, element('span', '', label ?? t('irregular')));
+    options.append(choice);
+  }
+  group.append(options);
+  body.append(group);
+}
+
+function setRowResult(row, result) {
+  const input = row.querySelector('input');
+  row.dataset.result = result;
+  row.querySelector('.answer-mark').textContent = { wrong: '×', right: '✓' }[result] ?? '';
+  if (result) input.setAttribute('aria-invalid', String(result === 'wrong'));
+  else input.removeAttribute('aria-invalid');
+}
+
+function showTense(verb, draft, tense) {
+  const group = element('fieldset');
+  group.append(element('legend', '', stepTitle(verb, tense)));
+  if (verb.lemma.endsWith(' się')) group.append(element('p', 'task-note', t('reflexiveHint')));
+
+  const grid = element('div', 'answer-grid');
+  const columns = ['singular', 'plural'].map(heading => {
+    const column = element('div', 'answer-column');
+    column.append(element('h3', '', t(heading)));
+    grid.append(column);
+    return column;
+  });
+  for (const row of answerRows(verb, tense)) {
+    const label = element('label', 'answer-row');
+    const labelText = element('span', 'answer-label');
+    const pronoun = element('span', '', row.person);
+    pronoun.lang = 'pl';
+    labelText.append(pronoun);
+    if (row.gender) labelText.append(element('small', '', t(row.gender)));
+    const field = element('span', 'answer-input');
+    const input = element('input');
+    Object.assign(input, {
+      type: 'text', name: `answer-${row.index}`, value: draft.values[row.index] ?? '',
+      autocomplete: 'off', autocapitalize: 'none', spellcheck: false, readOnly: draft.solved, maxLength: 110,
+    });
+    input.dataset.person = row.personKey;
+    input.lang = 'pl';
+    const mark = element('span', 'answer-mark');
+    mark.setAttribute('aria-hidden', 'true');
+    field.append(input, mark);
+    label.append(labelText, field);
+    setRowResult(label, draft.results[row.index] ?? '');
+    columns[row.plural ? 1 : 0].append(label);
+  }
+  group.append(grid);
+  body.append(group);
+}
+
+function renderControls() {
+  const draft = state.draft;
+  const last = draft.step === draft.tenses.length;
+  action.textContent = t(draft.solved ? (last ? 'nextVerb' : 'continue') : 'check');
+  const wrong = draft.results.filter(result => result === 'wrong').length;
+  if (draft.solved) {
+    feedback.dataset.result = 'right';
+    feedback.textContent = t(last ? 'verbCompleted' : 'allCorrect');
+  } else if (needsConjugation) {
+    feedback.dataset.result = 'wrong';
+    feedback.textContent = t('chooseFirst');
+  } else if (draft.checked && wrong) {
+    feedback.dataset.result = 'wrong';
+    feedback.textContent = draft.step === 0 ? t('chooseAnother') : t('fixFields', wrong);
+  } else {
+    delete feedback.dataset.result;
+    feedback.textContent = '';
+    if (draft.checked && draft.step !== 0) {
+      feedback.textContent = t(draft.values.some(value => !value.trim()) ? 'fillRemaining' : 'checkAnswers');
+    }
+  }
+}
+
+function renderProgress() {
+  const results = Object.entries(state.history);
+  const count = results.filter(([, result]) => result.completed > 0).length;
+  byId('completed-count').textContent = count;
+  byId('total-count').textContent = t('completedOf', verbs.length);
+  byId('coverage').max = verbs.length;
+  byId('coverage').value = count;
+  byId('clean-count').textContent = results.filter(([, result]) => result.clean > 0 && !result.errors).length;
+  byId('mistake-count').textContent = results.filter(([, result]) => result.errors > 0).length;
+  renderMistakeExport();
+  const rows = results.sort(([, a], [, b]) => b.updated - a.updated).map(([id, result]) => {
+    const item = element('li');
+    const name = element('span', '', verbById.get(id).lemma);
+    name.lang = 'pl';
+    const history = result.errors ? t('historyMistakes', result.errors) : t('noMistakes');
+    item.append(name, element('span', 'history-result', history));
+    return item;
+  });
+  byId('history-list').replaceChildren(...(rows.length ? rows : [element('li', '', t('historyEmpty'))]));
+}
+
+function render() {
+  const draft = state.draft;
+  const verb = verbById.get(draft.id);
+  byId('lemma').textContent = verb.lemma;
+  byId('aspect').textContent = t(verb.aspect);
+  renderSteps(verb, draft);
+  body.replaceChildren();
+  if (draft.step === 0) showConjugation(verb, draft);
+  else showTense(verb, draft, draft.tenses[draft.step - 1]);
+  renderControls();
+  renderProgress();
+}
+
+function renderMistakeExport() {
+  const count = state.mistakes.length;
+  if (!mistakeExport.open || count === displayedMistakeCount) return;
+  displayedMistakeCount = count;
+  byId('mistake-export-empty').hidden = count > 0;
+  byId('mistake-export-content').hidden = count === 0;
+  if (!count) return;
+
+  const singleLine = value => value.replace(/\r\n|[\r\n\u0085\u2028\u2029]/gu, ' ');
+  const lines = state.mistakes.map(([expected, entered]) => `${singleLine(expected)} - ${singleLine(entered)}`);
+  mistakeText.value = lines.join('\n') + '\n';
+  exportMessage = '';
+  exportStatus.textContent = '';
+  try {
+    const previousUrl = downloadMistakes.getAttribute('href');
+    const file = new Blob([mistakeText.value], { type: 'text/plain;charset=utf-8' });
+    downloadMistakes.href = URL.createObjectURL(file);
+    downloadMistakes.hidden = false;
+    if (previousUrl) URL.revokeObjectURL(previousUrl);
+  } catch {
+    downloadMistakes.hidden = true;
+  }
+}
+
+mistakeExport.addEventListener('toggle', renderMistakeExport);
+byId('copy-mistakes').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(mistakeText.value);
+    exportMessage = 'copied';
+  } catch {
+    mistakeText.focus();
+    mistakeText.select();
+    exportMessage = 'copyManually';
+  }
+  exportStatus.textContent = t(exportMessage);
+});
+
+settingsFields.addEventListener('change', event => {
+  const selected = [...settingsFields.querySelectorAll('input:checked')].map(input => input.value);
+  if (!selected.length) {
+    event.target.checked = state.selected.includes(event.target.value);
+    settingsMessage = 'chooseOneForm';
+    settingsStatus.textContent = t(settingsMessage);
+    return;
+  }
+  state.selected = selected;
+  state.deck = [];
+  settingsMessage = 'settingsNextVerb';
+  settingsStatus.textContent = t(settingsMessage);
+  saveState();
+});
+
+languagePicker.addEventListener('click', event => {
+  const button = event.target.closest('button[data-language]');
+  if (!button) return;
+  languagePicker.open = false;
+  languageToggle.focus();
+  if (button.dataset.language === state.language) return;
+  state.language = button.dataset.language;
+  renderLanguage();
+  render();
+  saveState();
+});
+
+languagePicker.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !languagePicker.open) return;
+  event.preventDefault();
+  languagePicker.open = false;
+  languageToggle.focus();
+});
+
+document.addEventListener('pointerdown', event => {
+  if (languagePicker.open && !languagePicker.contains(event.target)) languagePicker.open = false;
+});
+
+byId('storage-help-toggle').addEventListener('click', () => byId('storage-help').showModal());
+
+tabAutofill.addEventListener('change', () => {
+  state.tabAutofill = tabAutofill.checked;
+  saveState();
+});
+
+form.addEventListener('input', event => {
+  const draft = state.draft;
+  if (draft.solved || !event.target.matches('input')) return;
+  if (draft.step === 0) {
+    needsConjugation = false;
+    draft.values[0] = event.target.value;
+    draft.results[0] = '';
+    for (const choice of body.querySelectorAll('.choice')) delete choice.dataset.result;
+  } else {
+    const index = Number(event.target.name.slice('answer-'.length));
+    draft.values[index] = event.target.value;
+    draft.results[index] = '';
+    setRowResult(event.target.closest('.answer-row'), '');
+  }
+  renderControls();
+  saveState();
+});
+
+form.addEventListener('keydown', event => {
+  const current = event.target;
+  if (!state.tabAutofill || event.key !== 'Tab' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey
+    || !current.matches('input[data-person]') || state.draft.solved) return;
+
+  const fields = [...body.querySelectorAll('input[data-person]')];
+  const next = fields[fields.indexOf(current) + 1];
+  if (next?.dataset.person !== current.dataset.person || next.value !== '') return;
+  const source = fields.find(field => field.dataset.person === current.dataset.person);
+  if (!source.value.trim()) return;
+
+  next.value = source.value;
+  next.setSelectionRange(next.value.length, next.value.length);
+  next.dispatchEvent(new Event('input', { bubbles: true }));
+});
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const draft = state.draft;
+  if (draft.solved) {
+    if (draft.step === draft.tenses.length) newDraft(draft.id);
+    else {
+      const tense = draft.tenses[draft.step];
+      const rowCount = answerRows(verbById.get(draft.id), tense).length;
+      Object.assign(draft, {
+        step: draft.step + 1, solved: false, checked: 0,
+        values: Array(rowCount).fill(''), results: Array(rowCount).fill(''), lastWrongAnswers: [],
+      });
+    }
+    render();
+    if (state.draft.step === 0) byId('lemma').focus();
+    else body.querySelector('input').focus();
+    saveState();
+    return;
+  }
+
+  const verb = verbById.get(draft.id);
+  const isConjugation = draft.step === 0;
+  if (isConjugation && !form.elements.conjugation.value) {
+    needsConjugation = true;
+    renderControls();
+    return;
+  }
+  const fields = [...body.querySelectorAll('input[type="text"]')];
+  draft.values = isConjugation ? [form.elements.conjugation.value] : fields.map(input => input.value);
+  const rows = isConjugation ? [] : answerRows(verb, draft.tenses[draft.step - 1]);
+  draft.results = isConjugation
+    ? [draft.values[0] === verb.conjugation ? 'right' : 'wrong']
+    : rows.map((row, index) => {
+      const entered = normalizeAnswer(draft.values[index]);
+      if (!entered) return '';
+      return row.answers.includes(entered) ? 'right' : 'wrong';
+    });
+  if (!isConjugation) {
+    const previous = draft.lastWrongAnswers;
+    draft.lastWrongAnswers = rows.map((row, index) => {
+      if (draft.results[index] !== 'wrong') return null;
+      const entered = draft.values[index];
+      if (entered !== previous?.[index]) state.mistakes.push([row.answers[0], entered]);
+      return entered;
+    });
+  }
+  draft.checked += 1;
+  draft.solved = draft.results.every(result => result === 'right');
+  recordRoundResult(state.history, draft);
+
+  if (isConjugation) {
+    const radio = [...body.querySelectorAll('input')].find(input => input.checked);
+    radio.closest('.choice').dataset.result = draft.results[0];
+    if (draft.solved) for (const input of body.querySelectorAll('input')) input.disabled = true;
+  } else {
+    fields.forEach((input, index) => {
+      setRowResult(input.closest('.answer-row'), draft.results[index]);
+      input.readOnly = draft.solved;
+    });
+  }
+  renderControls();
+  renderProgress();
+  saveState();
+  if (draft.solved) action.focus();
+});
+
+for (const input of settingsFields.querySelectorAll('input')) input.checked = state.selected.includes(input.value);
+tabAutofill.checked = state.tabAutofill;
+if (!state.draft) newDraft();
+renderLanguage();
+render();
+saveState();
+</script>
+</body>
+</html>
