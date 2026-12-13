@@ -304,6 +304,9 @@ summary { cursor: pointer; font-weight: 650; }
       <h2 id="noun-progress-title" data-i18n="nounProgress"></h2>
       <div class="progress-total"><strong id="noun-completed-count">0</strong><span id="noun-total-count"></span></div>
       <progress id="noun-coverage" aria-labelledby="noun-progress-title"></progress>
+      <dl class="stats">
+        <div><dt data-i18n="noMistakes"></dt><dd id="noun-clean-count">0</dd></div>
+      </dl>
       <details id="case-mistake-panel" class="mistake-panel">
         <summary data-i18n="exportMistakes"></summary>
         <p class="export-note mistake-empty" data-i18n="exportEmpty"></p>
@@ -697,6 +700,7 @@ const caseMessages = {
   },
 };
 
+
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -722,10 +726,21 @@ function fillWrongAnswers(body, draft, correctForm) {
   });
 }
 
+function mistakeKey(pair) {
+  return JSON.stringify(pair.map(normalizeAnswer));
+}
+
 function readMistakes(entries) {
-  return Array.isArray(entries) ? entries.filter(entry =>
-    Array.isArray(entry) && entry.length === 2 && typeof entry[0] === 'string'
-    && typeof entry[1] === 'string' && entry[1].trim()) : [];
+  if (!Array.isArray(entries)) return [];
+  const unique = new Map();
+  for (const entry of entries) {
+    if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== 'string'
+      || typeof entry[1] !== 'string' || !entry[1].trim()) continue;
+    const key = mistakeKey(entry);
+    unique.delete(key);
+    unique.set(key, entry);
+  }
+  return [...unique.values()];
 }
 
 function recordMistakes(mistakes, draft, correctForm) {
@@ -733,7 +748,13 @@ function recordMistakes(mistakes, draft, correctForm) {
   draft.lastWrongAnswers = draft.results.map((result, index) => {
     if (result !== 'wrong') return null;
     const entered = draft.values[index];
-    if (entered !== previous?.[index]) mistakes.push([correctForm(index), entered]);
+    if (entered !== previous?.[index]) {
+      const pair = [correctForm(index), entered];
+      const key = mistakeKey(pair);
+      const duplicate = mistakes.findIndex(entry => mistakeKey(entry) === key);
+      if (duplicate !== -1) mistakes.splice(duplicate, 1);
+      mistakes.push(pair);
+    }
     return entered;
   });
 }
@@ -744,7 +765,7 @@ function createMistakePanel(panel, mistakes, t) {
   const field = panel.querySelector('textarea');
   const download = panel.querySelector('.mistake-download');
   const status = panel.querySelector('[role="status"]');
-  let displayedCount = -1;
+  let displayedLatest = null;
   let message = '';
 
   function translateStatus() {
@@ -752,11 +773,12 @@ function createMistakePanel(panel, mistakes, t) {
   }
 
   function render() {
-    if (!panel.open || displayedCount === mistakes.length) return;
-    displayedCount = mistakes.length;
-    empty.hidden = displayedCount > 0;
-    content.hidden = displayedCount === 0;
-    if (!displayedCount) return;
+    const latest = mistakes.at(-1);
+    if (!panel.open || displayedLatest === latest) return;
+    displayedLatest = latest;
+    empty.hidden = Boolean(latest);
+    content.hidden = !latest;
+    if (!latest) return;
 
     const singleLine = value => value.replace(/\r\n|[\r\n\u0085\u2028\u2029]/gu, ' ');
     const lines = [...mistakes].reverse().map(pair => pair.map(singleLine).join(' - '));
@@ -937,6 +959,7 @@ const nounProperties = {
 
 
 const nounStorageKey = 'pverbs.cases.v1';
+const nounStatsVersion = 1;
 const nounNumberStages = ['singular', 'plural'];
 const nounStages = noun => ['gender', ...nounNumberStages.filter(number => noun[number])];
 const acceptedForms = form => Array.isArray(form) ? form : [form];
@@ -968,7 +991,10 @@ function createCaseExercise(t, language) {
   }
   const validIds = ids => Array.isArray(ids) ? [...new Set(ids.filter(id => byNounId.has(id)))] : [];
   let deck = validIds(saved?.deck);
-  const completed = new Set(validIds(saved?.completed));
+  const savedStats = saved?.statsVersion === nounStatsVersion ? saved : undefined;
+  const completed = new Set(validIds(savedStats?.completed));
+  const accuracy = new Map(Object.entries(savedStats?.accuracy ?? {}).filter(([id, result]) =>
+    byNounId.has(id) && ['pending', 'clean', 'wrong'].includes(result)));
   const mistakes = readMistakes(saved?.mistakes);
   const mistakePanel = createMistakePanel(find('case-mistake-panel'), mistakes, t);
   let draft = saved?.draft;
@@ -978,10 +1004,13 @@ function createCaseExercise(t, language) {
     || !draft.values.every(value => typeof value === 'string') || !Array.isArray(draft.results)
     || draft.results.length > draft.values.length
     || !draft.results.every(value => ['', 'right', 'wrong'].includes(value))) draft = null;
+  if (draft?.step === 'gender' && !draft.values[0] && !accuracy.has(draft.id)) accuracy.set(draft.id, 'pending');
 
   function save() {
     try {
-      localStorage.setItem(nounStorageKey, JSON.stringify({ deck, completed: [...completed], draft, mistakes }));
+      localStorage.setItem(nounStorageKey, JSON.stringify({
+        deck, statsVersion: nounStatsVersion, completed: [...completed], accuracy: Object.fromEntries(accuracy), draft, mistakes,
+      }));
       canSave = true;
     } catch {
       canSave = false;
@@ -992,6 +1021,7 @@ function createCaseExercise(t, language) {
   function nextNoun() {
     if (!deck.length) deck = makeDeck([...byNounId.keys()], draft?.id);
     draft = { id: deck.shift(), step: 'gender', values: [''], results: [], solved: false };
+    if (!accuracy.has(draft.id)) accuracy.set(draft.id, 'pending');
     propertyPanel.open = false;
   }
 
@@ -1084,6 +1114,20 @@ function createCaseExercise(t, language) {
     if (!noun.properties.length) propertyList.append(element('p', '', t('noProperties')));
   }
 
+  function renderProgress() {
+    find('noun-completed-count').textContent = completed.size;
+    find('noun-total-count').textContent = t('completedOf', nouns.length);
+    find('noun-coverage').max = nouns.length;
+    find('noun-coverage').value = completed.size;
+    find('noun-clean-count').textContent = [...completed].filter(id => accuracy.get(id) === 'clean').length;
+  }
+
+  function recordError() {
+    if (accuracy.get(draft.id) === 'wrong') return;
+    accuracy.set(draft.id, 'wrong');
+    renderProgress();
+  }
+
   function render() {
     const noun = byNounId.get(draft.id);
     lemma.textContent = noun.lemma;
@@ -1094,10 +1138,7 @@ function createCaseExercise(t, language) {
     else renderForms(noun);
     renderControls(noun);
     renderProperties(noun);
-    find('noun-completed-count').textContent = completed.size;
-    find('noun-total-count').textContent = t('completedOf', nouns.length);
-    find('noun-coverage').max = nouns.length;
-    find('noun-coverage').value = completed.size;
+    renderProgress();
     mistakePanel.render();
     mistakePanel.translateStatus();
   }
@@ -1116,6 +1157,7 @@ function createCaseExercise(t, language) {
       draft.values = [target.value];
       draft.solved = target.value === noun.gender;
       draft.results = [draft.solved ? 'right' : 'wrong'];
+      if (!draft.solved) recordError();
       renderChoices();
       renderSteps(noun);
       if (!draft.solved) body.querySelector('input:checked').focus();
@@ -1176,6 +1218,7 @@ function createCaseExercise(t, language) {
         return acceptedForms(noun[draft.step][index]).some(form => normalizeAnswer(form) === entered) ? 'right' : 'wrong';
       });
       recordMistakes(mistakes, draft, index => acceptedForms(noun[draft.step][index])[0]);
+      if (draft.results.includes('wrong')) recordError();
       mistakePanel.render();
       draft.solved = draft.results.every(result => result === 'right');
       const nominativeFixed = fixedNominative(noun, draft.step);
@@ -1183,10 +1226,10 @@ function createCaseExercise(t, language) {
         setRowResult(row, draft.results[index]);
         row.querySelector('input').readOnly = (index === 0 && nominativeFixed) || draft.solved;
       });
-      if (draft.solved && draft.step === stages.at(-1)) {
+      if (draft.solved && draft.step === stages.at(-1) && accuracy.has(noun.id)) {
         completed.add(noun.id);
-        find('noun-completed-count').textContent = completed.size;
-        find('noun-coverage').value = completed.size;
+        if (accuracy.get(noun.id) === 'pending') accuracy.set(noun.id, 'clean');
+        renderProgress();
       }
       renderControls(noun);
       if (draft.solved) action.focus();
