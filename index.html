@@ -655,6 +655,7 @@ const caseMessages = {
     nounTranslation: 'Tłumaczenie',
     nounProgress: 'Postępy w odmianie przez przypadki',
     caseHelp: 'Każde pole zawiera na początku formę mianownika. Zmień ją tam, gdzie dany przypadek ma inną formę.',
+    pluralEntryHelp: 'Wpisz mianownik liczby mnogiej i naciśnij Tab, aby skopiować tę formę do pozostałych pustych pól.',
   },
   en: {
     chooseTraining: 'What would you like to practice today?',
@@ -673,6 +674,7 @@ const caseMessages = {
     nounTranslation: 'Translation',
     nounProgress: 'Case practice progress',
     caseHelp: 'Each field starts with the nominative form. Change it wherever the case uses a different form.',
+    pluralEntryHelp: 'Enter the plural nominative and press Tab to copy it into the remaining empty fields.',
   },
   ru: {
     chooseTraining: 'Что тренируем сегодня?',
@@ -691,6 +693,7 @@ const caseMessages = {
     nounTranslation: 'Перевод',
     nounProgress: 'Прогресс по падежам',
     caseHelp: 'В каждом поле сначала стоит форма именительного падежа. Замените её там, где нужна другая форма.',
+    pluralEntryHelp: 'Введите именительный множественного числа и нажмите Tab, чтобы скопировать его в остальные пустые поля.',
   },
 };
 
@@ -942,6 +945,7 @@ const nounStorageKey = 'pverbs.cases.v1';
 const nounNumberStages = ['singular', 'plural'];
 const nounStages = noun => ['gender', ...nounNumberStages.filter(number => noun[number])];
 const acceptedForms = form => Array.isArray(form) ? form : [form];
+const fixedNominative = (noun, step) => step !== 'plural' || !noun.singular;
 
 function createCaseExercise(t, language) {
   const find = id => document.getElementById(id);
@@ -1028,17 +1032,20 @@ function createCaseExercise(t, language) {
   function renderForms(noun) {
     const fieldset = element('fieldset');
     const rows = element('div', 'case-rows');
-    fieldset.append(element('legend', '', t(`${draft.step}Step`)), element('p', 'task-note', t('caseHelp')), rows);
+    const nominativeFixed = fixedNominative(noun, draft.step);
+    const help = t(nominativeFixed ? 'caseHelp' : 'pluralEntryHelp');
+    fieldset.append(element('legend', '', t(`${draft.step}Step`)), element('p', 'task-note', help), rows);
     caseNames.forEach((name, index) => {
       const row = element('label', 'answer-row');
       const label = element('span', 'answer-label', name);
       label.lang = 'pl';
       const field = element('span', 'answer-input');
       const input = element('input');
+      const fixed = index === 0 && nominativeFixed;
       Object.assign(input, {
-        type: 'text', lang: 'pl', value: index === 0 ? acceptedForms(noun[draft.step][0])[0] : draft.values[index],
+        type: 'text', lang: 'pl', value: fixed ? acceptedForms(noun[draft.step][0])[0] : draft.values[index],
         autocomplete: 'off', autocapitalize: 'none', spellcheck: false, maxLength: 110,
-        readOnly: index === 0 || draft.solved,
+        readOnly: fixed || draft.solved,
       });
       input.dataset.caseIndex = String(index);
       const mark = element('span', 'answer-mark');
@@ -1100,6 +1107,13 @@ function createCaseExercise(t, language) {
     mistakePanel.translateStatus();
   }
 
+  function updateAnswer(input) {
+    const index = Number(input.dataset.caseIndex);
+    draft.values[index] = input.value;
+    if (draft.results.length) draft.results[index] = '';
+    setRowResult(input.closest('.answer-row'), '');
+  }
+
   form.addEventListener('input', ({ target }) => {
     if (draft.solved || !target.matches('input')) return;
     const noun = byNounId.get(draft.id);
@@ -1111,14 +1125,26 @@ function createCaseExercise(t, language) {
       renderSteps(noun);
       if (!draft.solved) body.querySelector('input:checked').focus();
     } else {
-      const index = Number(target.dataset.caseIndex);
-      draft.values[index] = target.value;
-      if (draft.results.length) draft.results[index] = '';
-      setRowResult(target.closest('.answer-row'), '');
+      updateAnswer(target);
     }
     renderControls(noun);
     save();
     if (draft.solved) action.focus();
+  });
+
+  form.addEventListener('keydown', event => {
+    const input = event.target;
+    if (event.key !== 'Tab' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey
+      || !input.matches('input[data-case-index="0"]:not([readonly])')) return;
+    const nominative = input.value.trim();
+    if (!nominative) return;
+    for (const field of body.querySelectorAll('input[data-case-index]:not([data-case-index="0"])')) {
+      if (field.value.trim()) continue;
+      field.value = nominative;
+      updateAnswer(field);
+    }
+    renderControls(byNounId.get(draft.id));
+    save();
   });
 
   dontKnow.addEventListener('click', () => {
@@ -1138,8 +1164,9 @@ function createCaseExercise(t, language) {
       if (draft.step === stages.at(-1)) nextNoun();
       else {
         const step = stages[stages.indexOf(draft.step) + 1];
+        const initialForm = fixedNominative(noun, step) ? acceptedForms(noun[step][0])[0] : '';
         Object.assign(draft, {
-          step, solved: false, values: caseNames.map(() => acceptedForms(noun[step][0])[0]), results: [], lastWrongAnswers: [],
+          step, solved: false, values: caseNames.map(() => initialForm), results: [], lastWrongAnswers: [],
         });
       }
       render();
@@ -1156,9 +1183,10 @@ function createCaseExercise(t, language) {
       recordMistakes(mistakes, draft, index => acceptedForms(noun[draft.step][index])[0]);
       mistakePanel.render();
       draft.solved = draft.results.every(result => result === 'right');
+      const nominativeFixed = fixedNominative(noun, draft.step);
       rows.forEach((row, index) => {
         setRowResult(row, draft.results[index]);
-        row.querySelector('input').readOnly = index === 0 || draft.solved;
+        row.querySelector('input').readOnly = (index === 0 && nominativeFixed) || draft.solved;
       });
       if (draft.solved && draft.step === stages.at(-1)) {
         completed.add(noun.id);
