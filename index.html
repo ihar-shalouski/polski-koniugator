@@ -664,7 +664,7 @@ const caseMessages = {
     nounTranslation: 'Tłumaczenie',
     nounProgress: 'Postępy w odmianie przez przypadki',
     caseHelp: 'Każde pole zawiera na początku formę mianownika. Zmień ją tam, gdzie dany przypadek ma inną formę.',
-    pluralEntryHelp: 'Wpisz mianownik liczby mnogiej i naciśnij Tab, aby skopiować tę formę do pozostałych pustych pól.',
+    pluralEntryHelp: 'Wpisz mianownik liczby mnogiej i naciśnij Tab, aby skopiować go do pustych pól. Jeśli wpiszesz tylko poprawny mianownik, „Sprawdź” też go skopiuje.',
   },
   en: {
     chooseTraining: 'What would you like to practice today?',
@@ -683,7 +683,7 @@ const caseMessages = {
     nounTranslation: 'Translation',
     nounProgress: 'Case practice progress',
     caseHelp: 'Each field starts with the nominative form. Change it wherever the case uses a different form.',
-    pluralEntryHelp: 'Enter the plural nominative and press Tab to copy it into the remaining empty fields.',
+    pluralEntryHelp: 'Enter the plural nominative and press Tab to copy it into the empty fields. If you enter only the correct nominative, Check also copies it.',
   },
   ru: {
     chooseTraining: 'Что тренируем сегодня?',
@@ -702,7 +702,7 @@ const caseMessages = {
     nounTranslation: 'Перевод',
     nounProgress: 'Прогресс по падежам',
     caseHelp: 'В каждом поле сначала стоит форма именительного падежа. Замените её там, где нужна другая форма.',
-    pluralEntryHelp: 'Введите именительный множественного числа и нажмите Tab, чтобы скопировать его в остальные пустые поля.',
+    pluralEntryHelp: 'Введите именительный множественного числа и нажмите Tab, чтобы скопировать его в пустые поля. Если введён только правильный именительный, кнопка «Проверить» тоже его скопирует.',
   },
 };
 
@@ -1225,6 +1225,14 @@ function createCaseExercise(t, language) {
     resetAnswerStage(draft, Array(caseNames.length).fill(initialForm));
   }
 
+  function prefillFromNominative(nominative) {
+    for (const field of body.querySelectorAll('input[data-answer-index]:not([data-answer-index="0"])')) {
+      if (field.value.trim()) continue;
+      field.value = nominative;
+      updateAnswerField(draft, field);
+    }
+  }
+
   form.addEventListener('input', ({ target }) => {
     if (draft.solved || !target.matches('input')) return;
     const noun = byNounId.get(draft.id);
@@ -1250,11 +1258,7 @@ function createCaseExercise(t, language) {
       || !input.matches('input[data-answer-index="0"]:not([readonly])')) return;
     const nominative = input.value.trim();
     if (!nominative) return;
-    for (const field of body.querySelectorAll('input[data-answer-index]:not([data-answer-index="0"])')) {
-      if (field.value.trim()) continue;
-      field.value = nominative;
-      updateAnswerField(draft, field);
-    }
+    prefillFromNominative(nominative);
     renderControls(byNounId.get(draft.id));
     save();
   });
@@ -1299,6 +1303,13 @@ function createCaseExercise(t, language) {
         completed.add(noun.id);
         if (accuracy.get(noun.id) === 'pending') accuracy.set(noun.id, 'clean');
         renderProgress();
+      }
+      if (!nominativeFixed && draft.results[0] === 'right' && draft.values.slice(1).every(value => !value.trim())) {
+        prefillFromNominative(draft.values[0].trim());
+        const genitive = body.querySelector('input[data-answer-index="1"]');
+        genitive.focus();
+        const end = genitive.value.length;
+        genitive.setSelectionRange(end, end);
       }
       renderControls(noun);
       if (draft.solved) action.focus();
