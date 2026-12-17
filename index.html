@@ -99,27 +99,27 @@ legend + .answer-grid { margin-top: 12px; }
 input[type="text"] { width: 100%; min-height: 38px; border: 1px solid #a9baaa; border-radius: 8px; padding: 6px 26px 6px 8px; background: #fff; color: var(--ink); }
 .answer-row[data-result="wrong"] input { border-color: var(--red); background: #fff1f1; }
 .answer-row[data-result="right"] input { border-color: var(--good); background: #eaf6e8; }
-.case-rows { display: grid; gap: 8px; max-width: 34rem; }
+.case-rows { max-width: 34rem; }
 #noun-sense { margin: 0; }
 .noun-heading { display: flex; align-items: center; gap: 12px; }
 .noun-heading h1 { min-width: 0; }
 #noun-translation-toggle { flex: 0 0 44px; padding: 0; }
 .noun-translations dt { color: var(--muted); font-size: .875rem; }
 .noun-translations dd { margin: 2px 0 12px; overflow-wrap: anywhere; }
-[data-result="wrong"] .answer-mark, :is(#feedback, #case-feedback)[data-result="wrong"] { color: var(--red); }
-[data-result="right"] .answer-mark, :is(#feedback, #case-feedback)[data-result="right"] { color: var(--good); }
-:is(.exercise-footer, .case-footer) { display: flex; align-items: center; justify-content: flex-end; gap: 14px; border-top: 1px solid var(--line); padding: 14px 30px; min-height: 74px; }
-.case-footer:has(#case-action[hidden]):has(#case-feedback:empty) { display: none; }
-.case-footer:has(#case-action[hidden]) { min-height: 0; }
-.exercise-footer:has(#action[hidden]) { min-height: 0; }
-.exercise-footer:has(#action[hidden]):has(#feedback:empty) { border: 0; padding: 0; }
+[data-result="wrong"] .answer-mark, .exercise-feedback[data-result="wrong"] { color: var(--red); }
+[data-result="right"] .answer-mark, .exercise-feedback[data-result="right"] { color: var(--good); }
+.exercise-footer { display: flex; align-items: center; justify-content: flex-end; gap: 14px; border-top: 1px solid var(--line); padding: 14px 30px; min-height: 74px; }
+.exercise-footer:has(.exercise-action[hidden]) { min-height: 0; }
+.exercise-footer:has(.exercise-action[hidden]):has(.exercise-feedback:empty) { display: none; }
 .exercise-footer:has(#past-autofill:not([hidden])) { flex-wrap: wrap; }
-.exercise-footer:has(#past-autofill:not([hidden])) #feedback:not(:empty) { order: -1; flex-basis: 100%; }
+.exercise-footer:has(#past-autofill:not([hidden])) .exercise-feedback:not(:empty) { order: -1; flex-basis: 100%; }
 #past-autofill { width: 44px; margin-inline-end: auto; padding: 0; border: 1px solid #a9baaa; background: transparent; color: var(--green); }
 #past-autofill:not([hidden]) { display: grid; place-items: center; }
 #past-autofill:enabled:hover { background: #eaf6e8; }
 #past-autofill:disabled { opacity: .45; }
-:is(#feedback, #case-feedback) { flex: 1; font-weight: 600; line-height: 1.35; }
+.exercise-feedback { flex: 1; font-weight: 600; line-height: 1.35; }
+.exercise-retry { flex: 0 0 44px; height: 44px; padding: 0; border-radius: 50%; }
+.exercise-retry:not([hidden]) { display: grid; place-items: center; }
 #noun-properties { padding: 14px 30px; border-top: 1px solid var(--line); }
 #noun-properties summary { width: fit-content; color: var(--green); padding-block: 4px; }
 #noun-property-list { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin-top: 9px; }
@@ -166,7 +166,7 @@ summary { cursor: pointer; font-weight: 650; }
 .dialog-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr) 225px; gap: 15px; padding-inline: 18px; }
-  .exercise-header, .exercise-body, .exercise-footer, .case-footer, #noun-properties { padding-inline: 20px; }
+  .exercise-header, .exercise-body, .exercise-footer, #noun-properties { padding-inline: 20px; }
 }
 @media (max-width: 760px) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 17px; padding: 20px 14px 34px; }
@@ -177,9 +177,9 @@ summary { cursor: pointer; font-weight: 650; }
   .brand { gap: 8px; font-size: .975rem; }
   .answer-grid, .choices { grid-template-columns: 1fr; }
   .answer-row { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); }
-  .exercise-header, .exercise-body, .exercise-footer, .case-footer, #noun-properties { padding-inline: 15px; }
-  .exercise-footer, .case-footer { flex-wrap: wrap; }
-  :is(#feedback, #case-feedback):not(:empty) { order: -1; flex-basis: 100%; }
+  .exercise-header, .exercise-body, .exercise-footer, #noun-properties { padding-inline: 15px; }
+  .exercise-footer { flex-wrap: wrap; }
+  .exercise-feedback:not(:empty) { order: -1; flex-basis: 100%; }
 }
 @media (max-width: 360px) {
   .brand-mark { display: none; }
@@ -240,16 +240,11 @@ summary { cursor: pointer; font-weight: 650; }
       </div>
       <form id="exercise-form" novalidate>
         <div class="exercise-body" id="exercise-body"></div>
-        <div class="exercise-footer">
-          <button id="past-autofill" type="button" hidden data-i18n-aria-label="pastAutofill">
-            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 6l8 6-8 6V6zm10 0 8 6-8 6V6z"/>
-            </svg>
-          </button>
-          <div id="feedback" role="status" aria-live="polite"></div>
-          <button id="verb-dont-know" class="secondary-button" type="button" hidden data-i18n="dontKnow"></button>
-          <button id="action" type="submit"></button>
-        </div>
+        <button id="past-autofill" type="button" hidden data-i18n-aria-label="pastAutofill" data-i18n-title="pastAutofill">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6l8 6-8 6V6zm10 0 8 6-8 6V6z"/>
+          </svg>
+        </button>
       </form>
     </section>
     <aside id="verb-progress" class="card progress" aria-labelledby="progress-title" hidden>
@@ -289,11 +284,6 @@ summary { cursor: pointer; font-weight: 650; }
       </div>
       <form id="case-form" novalidate>
         <div class="exercise-body" id="case-body"></div>
-        <div class="case-footer">
-          <div id="case-feedback" role="status" aria-live="polite"></div>
-          <button id="case-dont-know" class="secondary-button" type="button" hidden data-i18n="dontKnow"></button>
-          <button id="case-action" type="submit" hidden></button>
-        </div>
       </form>
       <details id="noun-properties">
         <summary id="noun-property-count"></summary>
@@ -326,6 +316,19 @@ summary { cursor: pointer; font-weight: 650; }
       <p lang="pl">Włącz JavaScript, aby korzystać z ćwiczeń.</p>
     </noscript>
   </main>
+  <template id="exercise-footer-template">
+    <div class="exercise-footer">
+      <div class="exercise-feedback" role="status" aria-live="polite"></div>
+      <button class="exercise-dont-know secondary-button" type="button" hidden data-i18n="dontKnow"></button>
+      <button class="exercise-retry secondary-button" type="button" hidden data-i18n-aria-label="retryExercise" data-i18n-title="retryExercise">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 11a8 8 0 1 0-2 6.3M20 5v6h-6"/>
+        </svg>
+      </button>
+      <button class="exercise-action" type="submit" hidden></button>
+    </div>
+  </template>
   <dialog id="storage-help" aria-labelledby="storage-help-title">
     <h2 id="storage-help-title" data-i18n="storageHelpTitle"></h2>
     <p data-i18n="storageHelpIntro"></p>
@@ -454,6 +457,7 @@ const messages = {
     nonpersonal: 'немужсколичный род',
     check: 'Проверить',
     dontKnow: '🤷 Не знаю',
+    retryExercise: 'Повторить упражнение',
     continue: 'Продолжить',
     nextVerb: 'Следующий глагол',
     verbCompleted: 'Глагол пройден.',
@@ -518,6 +522,7 @@ const messages = {
     nonpersonal: 'non-masculine-personal',
     check: 'Check',
     dontKnow: '🤷 I don’t know',
+    retryExercise: 'Retry exercise',
     continue: 'Continue',
     nextVerb: 'Next verb',
     verbCompleted: 'Verb completed.',
@@ -582,6 +587,7 @@ const messages = {
     nonpersonal: 'niemęskoosobowy',
     check: 'Sprawdź',
     dontKnow: '🤷 Nie wiem',
+    retryExercise: 'Powtórz ćwiczenie',
     continue: 'Dalej',
     nextVerb: 'Następny czasownik',
     verbCompleted: 'Czasownik zaliczony.',
@@ -706,6 +712,115 @@ function element(tag, className, text) {
   if (className) node.className = className;
   if (text) node.textContent = text;
   return node;
+}
+
+function createExerciseFooter(form) {
+  const footer = document.getElementById('exercise-footer-template').content.firstElementChild.cloneNode(true);
+  form.append(footer);
+  return {
+    footer,
+    action: footer.querySelector('.exercise-action'),
+    feedback: footer.querySelector('.exercise-feedback'),
+    retry: footer.querySelector('.exercise-retry'),
+    dontKnow: footer.querySelector('.exercise-dont-know'),
+  };
+}
+
+function renderExerciseControls(controls, draft, t, {
+  choiceSuccess, nextAction = 'continue', success = 'allCorrect', pendingMessage = '',
+}) {
+  const { action, feedback, retry, dontKnow } = controls;
+  const wrong = draft.results.filter(result => result === 'wrong').length;
+  action.hidden = Boolean(choiceSuccess) && !draft.solved;
+  action.textContent = t(draft.solved ? nextAction : 'check');
+  retry.hidden = Boolean(choiceSuccess) || !draft.solved;
+  dontKnow.hidden = Boolean(choiceSuccess) || draft.solved || !wrong;
+  if (draft.solved) {
+    feedback.dataset.result = 'right';
+    feedback.textContent = t(choiceSuccess || success);
+  } else if (wrong) {
+    feedback.dataset.result = 'wrong';
+    feedback.textContent = choiceSuccess ? t('chooseAnother') : t('fixFields', wrong);
+  } else {
+    delete feedback.dataset.result;
+    feedback.textContent = pendingMessage ? t(pendingMessage) : '';
+  }
+}
+
+function resetAnswerStage(draft, values) {
+  Object.assign(draft, { values, results: [], lastWrongAnswers: [], solved: false });
+}
+
+function renderExerciseSteps(container, stages, current) {
+  const activeIndex = stages.findIndex(stage => stage.id === current);
+  container.replaceChildren(...stages.map(({ label, lang }, index) => {
+    const step = element('span', 'step', label);
+    if (lang) step.lang = lang;
+    if (index === activeIndex) step.setAttribute('aria-current', 'step');
+    if (index < activeIndex) step.classList.add('done');
+    return step;
+  }));
+}
+
+function createChoices(name, entries, draft) {
+  const options = element('div', 'choices');
+  for (const [value, label] of entries) {
+    const choice = element('label', 'choice');
+    const radio = element('input');
+    Object.assign(radio, { type: 'radio', name, value, checked: draft.values[0] === value, disabled: draft.solved });
+    if (radio.checked && draft.results[0]) {
+      choice.dataset.result = draft.results[0];
+      radio.setAttribute('aria-invalid', String(draft.results[0] === 'wrong'));
+    }
+    choice.append(radio, element('span', '', label));
+    options.append(choice);
+  }
+  return options;
+}
+
+function createAnswerRow({ label, note, index, person, value, readOnly, result }) {
+  const row = element('label', 'answer-row');
+  const labelText = element('span', 'answer-label');
+  const word = element('span', '', label);
+  word.lang = 'pl';
+  labelText.append(word);
+  if (note) labelText.append(element('small', '', note));
+  const field = element('span', 'answer-input');
+  const input = element('input');
+  Object.assign(input, {
+    type: 'text', lang: 'pl', name: `answer-${index}`, value: value ?? '',
+    autocomplete: 'off', autocapitalize: 'none', spellcheck: false, maxLength: 110, readOnly,
+  });
+  input.dataset.answerIndex = String(index);
+  if (person) input.dataset.person = person;
+  const mark = element('span', 'answer-mark');
+  mark.setAttribute('aria-hidden', 'true');
+  field.append(input, mark);
+  row.append(labelText, field);
+  setRowResult(row, result ?? '');
+  return row;
+}
+
+function updateAnswerField(draft, input) {
+  const index = Number(input.dataset.answerIndex);
+  draft.values[index] = input.value;
+  if (index < draft.results.length) draft.results[index] = '';
+  setRowResult(input.closest('.answer-row'), '');
+}
+
+function checkAnswerFields(body, draft, answersFor, isFixed = () => false) {
+  const fields = [...body.querySelectorAll('.answer-row input')];
+  draft.values = fields.map(input => input.value);
+  draft.results = draft.values.map((value, index) => {
+    const entered = normalizeAnswer(value);
+    if (!entered) return '';
+    return answersFor(index).some(answer => normalizeAnswer(answer) === entered) ? 'right' : 'wrong';
+  });
+  draft.solved = draft.results.every(result => result === 'right');
+  fields.forEach((input, index) => {
+    setRowResult(input.closest('.answer-row'), draft.results[index]);
+    input.readOnly = draft.solved || isFixed(index);
+  });
 }
 
 function setRowResult(row, result) {
@@ -975,9 +1090,8 @@ function createCaseExercise(t, language) {
   const sense = find('noun-sense');
   const form = find('case-form');
   const body = find('case-body');
-  const action = find('case-action');
-  const dontKnow = find('case-dont-know');
-  const feedback = find('case-feedback');
+  const controls = createExerciseFooter(form);
+  const { action, retry, dontKnow } = controls;
   const propertyPanel = find('noun-properties');
   const propertyList = find('noun-property-list');
   const propertyDialog = find('noun-property-dialog');
@@ -1027,79 +1141,42 @@ function createCaseExercise(t, language) {
 
   function renderSteps(noun) {
     const stages = draft.step === 'gender' && !draft.solved ? ['gender'] : nounStages(noun);
-    find('case-steps').replaceChildren(...stages.map((stage, index) => {
-      const step = element('span', 'step', t(`${stage}Step`));
-      if (stage === draft.step) step.setAttribute('aria-current', 'step');
-      if (index < stages.indexOf(draft.step)) step.classList.add('done');
-      return step;
-    }));
+    const steps = stages.map(id => ({ id, label: t(`${id}Step`) }));
+    renderExerciseSteps(find('case-steps'), steps, draft.step);
   }
 
   function renderChoices() {
     const fieldset = element('fieldset');
-    const options = element('div', 'choices');
+    const options = createChoices('noun-gender', Object.entries(nounGenderLabels), draft);
     options.lang = 'pl';
     fieldset.append(element('legend', '', t('chooseGender')), options);
-    for (const [value, label] of Object.entries(nounGenderLabels)) {
-      const choice = element('label', 'choice');
-      const radio = element('input');
-      Object.assign(radio, { type: 'radio', name: 'noun-gender', value, checked: draft.values[0] === value, disabled: draft.solved });
-      if (radio.checked && draft.results[0]) {
-        choice.dataset.result = draft.results[0];
-        radio.setAttribute('aria-invalid', String(draft.results[0] === 'wrong'));
-      }
-      choice.append(radio, element('span', '', label));
-      options.append(choice);
-    }
     body.replaceChildren(fieldset);
   }
 
   function renderForms(noun) {
     const fieldset = element('fieldset');
-    const rows = element('div', 'case-rows');
+    const rows = element('div', 'answer-column case-rows');
     const nominativeFixed = fixedNominative(noun, draft.step);
     const help = t(nominativeFixed ? 'caseHelp' : 'pluralEntryHelp');
     fieldset.append(element('legend', '', t(`${draft.step}Step`)), element('p', 'task-note', help), rows);
     caseNames.forEach((name, index) => {
-      const row = element('label', 'answer-row');
-      const label = element('span', 'answer-label', name);
-      label.lang = 'pl';
-      const field = element('span', 'answer-input');
-      const input = element('input');
       const fixed = index === 0 && nominativeFixed;
-      Object.assign(input, {
-        type: 'text', lang: 'pl', value: fixed ? acceptedForms(noun[draft.step][0])[0] : draft.values[index],
-        autocomplete: 'off', autocapitalize: 'none', spellcheck: false, maxLength: 110,
-        readOnly: fixed || draft.solved,
-      });
-      input.dataset.caseIndex = String(index);
-      const mark = element('span', 'answer-mark');
-      mark.setAttribute('aria-hidden', 'true');
-      field.append(input, mark);
-      row.append(label, field);
-      setRowResult(row, draft.results[index] ?? '');
-      rows.append(row);
+      rows.append(createAnswerRow({
+        label: name, index, value: fixed ? acceptedForms(noun[draft.step][0])[0] : draft.values[index],
+        readOnly: fixed || draft.solved, result: draft.results[index],
+      }));
     });
     body.replaceChildren(fieldset);
   }
 
   function renderControls(noun) {
-    const choosingGender = draft.step === 'gender';
-    const wrong = draft.results.filter(result => result === 'wrong').length;
     const last = draft.step === nounStages(noun).at(-1);
-    dontKnow.hidden = choosingGender || draft.solved || !wrong;
-    action.hidden = choosingGender && !draft.solved;
-    action.textContent = t(draft.solved ? (last ? 'nextNoun' : 'continue') : 'check');
-    if (draft.solved) {
-      feedback.dataset.result = 'right';
-      feedback.textContent = t(choosingGender ? 'genderCorrect' : last ? 'nounCompleted' : 'allCorrect');
-    } else if (wrong) {
-      feedback.dataset.result = 'wrong';
-      feedback.textContent = choosingGender ? t('chooseAnother') : t('fixFields', wrong);
-    } else {
-      delete feedback.dataset.result;
-      feedback.textContent = draft.results.length && draft.values.some(value => !value.trim()) ? t('fillRemaining') : '';
-    }
+    renderExerciseControls(controls, draft, t, {
+      choiceSuccess: draft.step === 'gender' ? 'genderCorrect' : '',
+      nextAction: last ? 'nextNoun' : 'continue',
+      success: last ? 'nounCompleted' : 'allCorrect',
+      pendingMessage: draft.results.length && draft.values.some(value => !value.trim()) ? 'fillRemaining' : '',
+    });
   }
 
   function renderProperties(noun) {
@@ -1143,11 +1220,9 @@ function createCaseExercise(t, language) {
     mistakePanel.translateStatus();
   }
 
-  function updateAnswer(input) {
-    const index = Number(input.dataset.caseIndex);
-    draft.values[index] = input.value;
-    if (draft.results.length) draft.results[index] = '';
-    setRowResult(input.closest('.answer-row'), '');
+  function resetCaseStage(noun) {
+    const initialForm = fixedNominative(noun, draft.step) ? acceptedForms(noun[draft.step][0])[0] : '';
+    resetAnswerStage(draft, Array(caseNames.length).fill(initialForm));
   }
 
   form.addEventListener('input', ({ target }) => {
@@ -1162,7 +1237,7 @@ function createCaseExercise(t, language) {
       renderSteps(noun);
       if (!draft.solved) body.querySelector('input:checked').focus();
     } else {
-      updateAnswer(target);
+      updateAnswerField(draft, target);
     }
     renderControls(noun);
     save();
@@ -1172,13 +1247,13 @@ function createCaseExercise(t, language) {
   form.addEventListener('keydown', event => {
     const input = event.target;
     if (event.key !== 'Tab' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey
-      || !input.matches('input[data-case-index="0"]:not([readonly])')) return;
+      || !input.matches('input[data-answer-index="0"]:not([readonly])')) return;
     const nominative = input.value.trim();
     if (!nominative) return;
-    for (const field of body.querySelectorAll('input[data-case-index]:not([data-case-index="0"])')) {
+    for (const field of body.querySelectorAll('input[data-answer-index]:not([data-answer-index="0"])')) {
       if (field.value.trim()) continue;
       field.value = nominative;
-      updateAnswer(field);
+      updateAnswerField(draft, field);
     }
     renderControls(byNounId.get(draft.id));
     save();
@@ -1193,6 +1268,14 @@ function createCaseExercise(t, language) {
     action.focus();
   });
 
+  retry.addEventListener('click', () => {
+    if (retry.hidden) return;
+    resetCaseStage(byNounId.get(draft.id));
+    render();
+    body.querySelector('input:not([readonly])').focus();
+    save();
+  });
+
   form.addEventListener('submit', event => {
     event.preventDefault();
     const noun = byNounId.get(draft.id);
@@ -1200,32 +1283,18 @@ function createCaseExercise(t, language) {
     if (draft.solved) {
       if (draft.step === stages.at(-1)) nextNoun();
       else {
-        const step = stages[stages.indexOf(draft.step) + 1];
-        const initialForm = fixedNominative(noun, step) ? acceptedForms(noun[step][0])[0] : '';
-        Object.assign(draft, {
-          step, solved: false, values: caseNames.map(() => initialForm), results: [], lastWrongAnswers: [],
-        });
+        draft.step = stages[stages.indexOf(draft.step) + 1];
+        resetCaseStage(noun);
       }
       render();
       if (draft.step === 'gender') lemma.focus();
       else body.querySelector('input:not([readonly])').focus();
     } else if (draft.step !== 'gender') {
-      const rows = [...body.querySelectorAll('.answer-row')];
-      draft.values = rows.map(row => row.querySelector('input').value);
-      draft.results = draft.values.map((value, index) => {
-        const entered = normalizeAnswer(value);
-        if (!entered) return '';
-        return acceptedForms(noun[draft.step][index]).some(form => normalizeAnswer(form) === entered) ? 'right' : 'wrong';
-      });
+      const nominativeFixed = fixedNominative(noun, draft.step);
+      checkAnswerFields(body, draft, index => acceptedForms(noun[draft.step][index]), index => index === 0 && nominativeFixed);
       recordMistakes(mistakes, draft, index => acceptedForms(noun[draft.step][index])[0]);
       if (draft.results.includes('wrong')) recordError();
       mistakePanel.render();
-      draft.solved = draft.results.every(result => result === 'right');
-      const nominativeFixed = fixedNominative(noun, draft.step);
-      rows.forEach((row, index) => {
-        setRowResult(row, draft.results[index]);
-        row.querySelector('input').readOnly = (index === 0 && nominativeFixed) || draft.solved;
-      });
       if (draft.solved && draft.step === stages.at(-1) && accuracy.has(noun.id)) {
         completed.add(noun.id);
         if (accuracy.get(noun.id) === 'pending') accuracy.set(noun.id, 'clean');
@@ -1277,10 +1346,10 @@ const byId = id => document.getElementById(id);
 const aspectLabel = byId('aspect');
 const form = byId('exercise-form');
 const body = byId('exercise-body');
-const feedback = byId('feedback');
-const action = byId('action');
-const verbDontKnow = byId('verb-dont-know');
+const verbControls = createExerciseFooter(form);
+const { action, retry, dontKnow: verbDontKnow } = verbControls;
 const pastAutofill = byId('past-autofill');
+verbControls.footer.prepend(pastAutofill);
 const settingsFields = byId('settings-fields');
 const languagePicker = byId('interface-language');
 const languageToggle = languagePicker.querySelector('summary');
@@ -1306,7 +1375,7 @@ function mergeSavedAnswers(draft) {
 }
 
 function recordRoundResult(history, draft) {
-  const finished = draft.solved && draft.step === draft.tenses.at(-1);
+  const finished = draft.solved && draft.step === draft.tenses.at(-1) && !draft.completionRecorded;
   const hasMistakes = draft.results.includes('wrong');
   if (!hasMistakes && !finished) return;
   const result = history[draft.id] ??= { completed: 0, clean: 0, errors: 0, updated: 0 };
@@ -1316,6 +1385,7 @@ function recordRoundResult(history, draft) {
     result.errors += 1;
   }
   if (finished) {
+    draft.completionRecorded = true;
     result.completed += 1;
     if (!draft.hadError) result.clean += 1;
   }
@@ -1356,6 +1426,7 @@ function restoreDraft(draft, verb, history) {
     if (!alreadyCompleted && draft.solved && draft.step === tenses.at(-1)) recordRoundResult(history, draft);
   }
   if (!draftSteps(draft).includes(draft.step)) return null;
+  if (draft.solved && draft.step === tenses.at(-1)) draft.completionRecorded = true;
   mergeSavedAnswers(draft);
   if (tenses.includes(draft.step)) {
     draft.results = draft.results.map((result, index) => draft.values[index]?.trim() ? result : '');
@@ -1411,13 +1482,13 @@ function renderLanguage() {
   for (const node of document.querySelectorAll('[data-i18n-aria-label]')) {
     node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel));
   }
+  for (const node of document.querySelectorAll('[data-i18n-title]')) node.title = t(node.dataset.i18nTitle);
   for (const button of languageButtons) {
     const active = button.dataset.language === state.language;
     button.setAttribute('aria-pressed', String(active));
     if (active) languageToggle.setAttribute('aria-label', `${t('language')} · ${button.getAttribute('aria-label')}`);
   }
   currentFlag.dataset.flag = state.language;
-  pastAutofill.title = t('pastAutofill');
   settingsStatus.textContent = settingsMessage ? t(settingsMessage) : '';
   verbMistakes.translateStatus();
   renderStorageNote();
@@ -1446,17 +1517,19 @@ function advanceExercise() {
   if (draft.step === draft.tenses.at(-1)) newDraft(draft.id);
   else {
     const steps = draftSteps(draft);
-    const step = steps[steps.indexOf(draft.step) + 1];
-    const rowCount = Object.hasOwn(choiceOptions, step) ? 1 : answerRows(verbById.get(draft.id), step).length;
-    Object.assign(draft, {
-      step, solved: false, checked: 0,
-      values: Array(rowCount).fill(''), results: Array(rowCount).fill(''), lastWrongAnswers: [],
-    });
+    draft.step = steps[steps.indexOf(draft.step) + 1];
+    resetVerbStage(draft);
   }
   render();
   if (state.draft.step === 'conjugation') byId('lemma').focus();
   else body.querySelector('input').focus();
   saveState();
+}
+
+function resetVerbStage(draft) {
+  const rowCount = Object.hasOwn(choiceOptions, draft.step) ? 1 : answerRows(verbById.get(draft.id), draft.step).length;
+  resetAnswerStage(draft, Array(rowCount).fill(''));
+  draft.checked = 0;
 }
 
 function stepTitle(verb, step, revealed = true) {
@@ -1470,18 +1543,13 @@ function aspectRevealed(draft) {
 }
 
 function renderSteps(verb, draft) {
-  const steps = draftSteps(draft);
-  const activeIndex = steps.indexOf(draft.step);
   const revealed = aspectRevealed(draft);
   aspectLabel.hidden = !revealed;
   aspectLabel.textContent = revealed ? aspectLabels[verb.aspect] : '';
-  byId('exercise-steps').replaceChildren(...steps.map((name, index) => {
-    const step = element('span', 'step', stepTitle(verb, name, revealed));
-    if (name === 'aspect') step.lang = 'pl';
-    if (name === draft.step) step.setAttribute('aria-current', 'step');
-    if (index < activeIndex) step.classList.add('done');
-    return step;
+  const steps = draftSteps(draft).map(id => ({
+    id, label: stepTitle(verb, id, revealed), lang: id === 'aspect' ? 'pl' : undefined,
   }));
+  renderExerciseSteps(byId('exercise-steps'), steps, draft.step);
 }
 
 function showChoice(draft) {
@@ -1493,28 +1561,9 @@ function showChoice(draft) {
   } else {
     group.append(element('legend', '', t('chooseConjugation')), element('p', 'task-note', t('conjugationHint')));
   }
-  const options = element('div', 'choices');
-  for (const [value, label] of Object.entries(choiceOptions[draft.step])) {
-    const choice = element('label', 'choice');
-    const radio = element('input');
-    Object.assign(radio, { type: 'radio', name: draft.step, value, checked: draft.values[0] === value, disabled: draft.solved });
-    if (radio.checked && draft.results[0]) {
-      choice.dataset.result = draft.results[0];
-      radio.setAttribute('aria-invalid', String(draft.results[0] === 'wrong'));
-    }
-    choice.append(radio, element('span', '', label ?? t('irregular')));
-    options.append(choice);
-  }
-  group.append(options);
+  const entries = Object.entries(choiceOptions[draft.step]).map(([value, label]) => [value, label ?? t('irregular')]);
+  group.append(createChoices(draft.step, entries, draft));
   body.append(group);
-}
-
-function updateAnswer(input) {
-  const draft = state.draft;
-  const index = Number(input.name.slice('answer-'.length));
-  draft.values[index] = input.value;
-  draft.results[index] = '';
-  setRowResult(input.closest('.answer-row'), '');
 }
 
 function pastAutofillStem(draft) {
@@ -1535,26 +1584,10 @@ function showTense(verb, draft, tense) {
     return column;
   });
   for (const row of answerRows(verb, tense)) {
-    const label = element('label', 'answer-row');
-    const labelText = element('span', 'answer-label');
-    const pronoun = element('span', '', row.person);
-    pronoun.lang = 'pl';
-    labelText.append(pronoun);
-    if (row.gender) labelText.append(element('small', '', t(row.gender)));
-    const field = element('span', 'answer-input');
-    const input = element('input');
-    Object.assign(input, {
-      type: 'text', name: `answer-${row.index}`, value: draft.values[row.index] ?? '',
-      autocomplete: 'off', autocapitalize: 'none', spellcheck: false, readOnly: draft.solved, maxLength: 110,
-    });
-    input.dataset.person = row.personKey;
-    input.lang = 'pl';
-    const mark = element('span', 'answer-mark');
-    mark.setAttribute('aria-hidden', 'true');
-    field.append(input, mark);
-    label.append(labelText, field);
-    setRowResult(label, draft.results[row.index] ?? '');
-    columns[row.plural ? 1 : 0].append(label);
+    columns[row.plural ? 1 : 0].append(createAnswerRow({
+      label: row.person, note: row.gender && t(row.gender), index: row.index, person: row.personKey,
+      value: draft.values[row.index], readOnly: draft.solved, result: draft.results[row.index],
+    }));
   }
   group.append(grid);
   body.append(group);
@@ -1567,24 +1600,14 @@ function renderControls() {
   pastAutofill.hidden = draft.step !== 'past' || draft.solved;
   pastAutofill.disabled = pastAutofill.hidden || pastAutofillStem(draft) === null
     || pastAutofillEndings.every((_, index) => draft.values[index + 1]?.trim());
-  action.hidden = isChoice && !draft.solved;
-  action.textContent = t(draft.solved ? (last ? 'nextVerb' : 'continue') : 'check');
-  const wrong = draft.results.filter(result => result === 'wrong').length;
-  verbDontKnow.hidden = isChoice || draft.solved || !wrong;
-  if (draft.solved) {
-    feedback.dataset.result = 'right';
-    const message = isChoice ? `${draft.step}Correct` : (last ? 'verbCompleted' : 'allCorrect');
-    feedback.textContent = t(message);
-  } else if (draft.checked && wrong) {
-    feedback.dataset.result = 'wrong';
-    feedback.textContent = isChoice ? t('chooseAnother') : t('fixFields', wrong);
-  } else {
-    delete feedback.dataset.result;
-    feedback.textContent = '';
-    if (draft.checked && !isChoice) {
-      feedback.textContent = t(draft.values.some(value => !value.trim()) ? 'fillRemaining' : 'checkAnswers');
-    }
-  }
+  const pendingMessage = draft.checked && !isChoice
+    ? (draft.values.some(value => !value.trim()) ? 'fillRemaining' : 'checkAnswers') : '';
+  renderExerciseControls(verbControls, draft, t, {
+    choiceSuccess: isChoice ? `${draft.step}Correct` : '',
+    nextAction: last ? 'nextVerb' : 'continue',
+    success: last ? 'verbCompleted' : 'allCorrect',
+    pendingMessage,
+  });
 }
 
 function renderProgress() {
@@ -1714,7 +1737,7 @@ form.addEventListener('input', event => {
     if (draft.step === 'aspect' && draft.solved) renderSteps(verb, draft);
     renderProgress();
   } else {
-    updateAnswer(event.target);
+    updateAnswerField(draft, event.target);
   }
   renderControls();
   saveState();
@@ -1730,7 +1753,7 @@ pastAutofill.addEventListener('click', () => {
   fields.forEach((input, index) => {
     if (input.value.trim()) return;
     input.value = stem + pastAutofillEndings[index];
-    updateAnswer(input);
+    updateAnswerField(state.draft, input);
     firstFilled ??= input;
   });
   renderControls();
@@ -1746,6 +1769,14 @@ verbDontKnow.addEventListener('click', () => {
   renderControls();
   saveState();
   action.focus();
+});
+
+retry.addEventListener('click', () => {
+  if (retry.hidden) return;
+  resetVerbStage(state.draft);
+  render();
+  body.querySelector('input').focus();
+  saveState();
 });
 
 form.addEventListener('keydown', event => {
@@ -1775,24 +1806,11 @@ form.addEventListener('submit', event => {
   }
   if (Object.hasOwn(choiceOptions, draft.step)) return;
 
-  const verb = verbById.get(draft.id);
-  const fields = [...body.querySelectorAll('input[type="text"]')];
-  draft.values = fields.map(input => input.value);
-  const rows = answerRows(verb, draft.step);
-  draft.results = rows.map((row, index) => {
-    const entered = normalizeAnswer(draft.values[index]);
-    if (!entered) return '';
-    return row.answers.includes(entered) ? 'right' : 'wrong';
-  });
+  const rows = answerRows(verbById.get(draft.id), draft.step);
+  checkAnswerFields(body, draft, index => rows[index].answers);
   recordMistakes(state.mistakes, draft, index => rows[index].answers[0]);
   draft.checked += 1;
-  draft.solved = draft.results.every(result => result === 'right');
   recordRoundResult(state.history, draft);
-
-  fields.forEach((input, index) => {
-    setRowResult(input.closest('.answer-row'), draft.results[index]);
-    input.readOnly = draft.solved;
-  });
   renderControls();
   renderProgress();
   saveState();
