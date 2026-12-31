@@ -112,7 +112,10 @@ input[type="text"] { width: 100%; min-height: 38px; border: 1px solid #a9baaa; b
 .exercise-footer:has(.exercise-action[hidden]) { min-height: 0; }
 .exercise-footer:has(.exercise-action[hidden]):has(.exercise-feedback:empty) { display: none; }
 .exercise-footer:has(:is(#past-autofill, .exercise-skip):not([hidden])) { flex-wrap: wrap; }
-.exercise-footer:has(:is(#past-autofill, .exercise-skip):not([hidden])) .exercise-feedback:not(:empty) { order: -1; flex-basis: 100%; }
+.exercise-footer:has(#past-autofill:not([hidden])) .exercise-feedback:not(:empty) { order: -1; flex-basis: 100%; }
+.exercise-actions { display: contents; }
+.exercise-actions:has(.exercise-skip:not([hidden])) { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 14px; max-width: 100%; }
+:where(.exercise-footer:has(.exercise-skip:not([hidden]))) .exercise-feedback { flex-basis: auto; }
 #past-autofill { width: 44px; margin-inline-end: auto; padding: 0; border: 1px solid #a9baaa; background: transparent; color: var(--green); }
 #past-autofill:not([hidden]) { display: grid; place-items: center; }
 #past-autofill:enabled:hover { background: #eaf6e8; }
@@ -332,15 +335,17 @@ summary { cursor: pointer; font-weight: 650; }
   <template id="exercise-footer-template">
     <div class="exercise-footer">
       <div class="exercise-feedback" role="status" aria-live="polite"></div>
-      <button class="exercise-dont-know secondary-button" type="button" hidden data-i18n="dontKnow"></button>
-      <button class="exercise-retry secondary-button" type="button" hidden data-i18n-aria-label="retryExercise" data-i18n-title="retryExercise">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M20 11a8 8 0 1 0-2 6.3M20 5v6h-6"/>
-        </svg>
-      </button>
-      <button class="exercise-skip secondary-button" type="button" hidden data-i18n="skipNoun"></button>
-      <button class="exercise-action" type="submit" hidden></button>
+      <div class="exercise-actions">
+        <button class="exercise-dont-know secondary-button" type="button" hidden data-i18n="dontKnow"></button>
+        <button class="exercise-retry secondary-button" type="button" hidden data-i18n-aria-label="retryExercise" data-i18n-title="retryExercise">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-2 6.3M20 5v6h-6"/>
+          </svg>
+        </button>
+        <button class="exercise-skip secondary-button" type="button" hidden data-i18n="skipNoun"></button>
+        <button class="exercise-action" type="submit" hidden></button>
+      </div>
     </div>
   </template>
   <dialog id="storage-help" aria-labelledby="storage-help-title">
