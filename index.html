@@ -111,8 +111,8 @@ input[type="text"] { width: 100%; min-height: 38px; border: 1px solid #a9baaa; b
 .exercise-footer { display: flex; align-items: center; justify-content: flex-end; gap: 14px; border-top: 1px solid var(--line); padding: 14px 30px; min-height: 74px; }
 .exercise-footer:has(.exercise-action[hidden]) { min-height: 0; }
 .exercise-footer:has(.exercise-action[hidden]):has(.exercise-feedback:empty) { display: none; }
-.exercise-footer:has(#past-autofill:not([hidden])) { flex-wrap: wrap; }
-.exercise-footer:has(#past-autofill:not([hidden])) .exercise-feedback:not(:empty) { order: -1; flex-basis: 100%; }
+.exercise-footer:has(:is(#past-autofill, .exercise-skip):not([hidden])) { flex-wrap: wrap; }
+.exercise-footer:has(:is(#past-autofill, .exercise-skip):not([hidden])) .exercise-feedback:not(:empty) { order: -1; flex-basis: 100%; }
 #past-autofill { width: 44px; margin-inline-end: auto; padding: 0; border: 1px solid #a9baaa; background: transparent; color: var(--green); }
 #past-autofill:not([hidden]) { display: grid; place-items: center; }
 #past-autofill:enabled:hover { background: #eaf6e8; }
@@ -339,6 +339,7 @@ summary { cursor: pointer; font-weight: 650; }
           <path d="M20 11a8 8 0 1 0-2 6.3M20 5v6h-6"/>
         </svg>
       </button>
+      <button class="exercise-skip secondary-button" type="button" hidden data-i18n="skipNoun"></button>
       <button class="exercise-action" type="submit" hidden></button>
     </div>
   </template>
@@ -678,6 +679,7 @@ const caseMessages = {
     noProperties: 'Brak wskazówek dla tego wyrazu.',
     nounCompleted: 'Wyraz zaliczony.',
     nextNoun: 'Następny wyraz',
+    skipNoun: 'Nie pytaj więcej',
     nounTranslation: 'Tłumaczenie',
     nounProgress: 'Postępy w odmianie przez przypadki',
     roundHistory: 'Historia rund',
@@ -700,6 +702,7 @@ const caseMessages = {
     noProperties: 'There are no hints for this word.',
     nounCompleted: 'Word completed.',
     nextNoun: 'Next word',
+    skipNoun: 'Don’t ask again',
     nounTranslation: 'Translation',
     nounProgress: 'Case practice progress',
     roundHistory: 'Round history',
@@ -722,6 +725,7 @@ const caseMessages = {
     noProperties: 'Для этого слова нет подсказок.',
     nounCompleted: 'Слово пройдено.',
     nextNoun: 'Следующее слово',
+    skipNoun: 'Больше не спрашивать',
     nounTranslation: 'Перевод',
     nounProgress: 'Прогресс по падежам',
     roundHistory: 'История кругов',
@@ -1135,6 +1139,7 @@ function createCaseExercise(t, language) {
   const body = find('case-body');
   const controls = createExerciseFooter(form);
   const { action, retry, dontKnow } = controls;
+  const skip = controls.footer.querySelector('.exercise-skip');
   const propertyPanel = find('noun-properties');
   const propertyList = find('noun-property-list');
   const propertyDialog = find('noun-property-dialog');
@@ -1150,6 +1155,7 @@ function createCaseExercise(t, language) {
   const deck = validIds(saved?.deck);
   const savedStats = saved?.statsVersion === nounStatsVersion ? saved : undefined;
   const completed = new Set(validIds(savedStats?.completed));
+  const skipped = new Set(validIds(savedStats?.skipped));
   const accuracy = new Map(Object.entries(savedStats?.accuracy ?? {}).filter(([id, result]) =>
     byNounId.has(id) && (result === 'pending' || roundResult(result))));
   const rounds = Array.isArray(savedStats?.rounds) ? savedStats.rounds.filter(round =>
@@ -1172,13 +1178,19 @@ function createCaseExercise(t, language) {
   }
   if (draft?.step === 'gender' && !draft.values[0] && !accuracy.has(draft.id)) accuracy.set(draft.id, 'pending');
   const scheduled = new Set([...deck, ...completed, draft?.id]);
-  deck.push(...makeDeck([...byNounId.keys()].filter(id => !scheduled.has(id))));
+  deck.push(...makeDeck(eligibleNouns().filter(id => !scheduled.has(id))));
+
+  function eligibleNouns() {
+    const ids = [...byNounId.keys()];
+    const eligible = ids.filter(id => !skipped.has(id));
+    return eligible.length ? eligible : ids;
+  }
 
   function save() {
     try {
       localStorage.setItem(nounStorageKey, JSON.stringify({
         deck, statsVersion: nounStatsVersion, completed: [...completed], accuracy: Object.fromEntries(accuracy),
-        rounds, draft, mistakes,
+        rounds, skipped: [...skipped], draft, mistakes,
       }));
       canSave = true;
     } catch {
@@ -1195,7 +1207,7 @@ function createCaseExercise(t, language) {
         completed.clear();
         accuracy.clear();
       }
-      deck.push(...makeDeck([...byNounId.keys()], draft?.id));
+      deck.push(...makeDeck(eligibleNouns(), draft?.id));
     }
     draft = { id: deck.shift(), step: 'gender', values: [''], results: [], solved: false };
     if (!accuracy.has(draft.id)) accuracy.set(draft.id, 'pending');
@@ -1234,6 +1246,8 @@ function createCaseExercise(t, language) {
 
   function renderControls(noun) {
     const last = draft.step === nounStages(noun).at(-1);
+    skip.hidden = !draft.solved || !last || skipped.has(noun.id) || accuracy.get(noun.id) !== 'clean'
+      || rounds.findLast(round => roundResult(round.results[noun.id]))?.results[noun.id] !== 'clean';
     renderExerciseControls(controls, draft, t, {
       choiceSuccess: draft.step === 'gender' && (noun.declension === 'm2' ? 'inanimateM2Correct' : 'genderCorrect'),
       nextAction: last ? 'nextNoun' : 'continue',
@@ -1255,9 +1269,10 @@ function createCaseExercise(t, language) {
   }
 
   function renderProgress() {
+    const total = new Set([...completed, ...deck, draft.id]).size;
     find('noun-completed-count').textContent = completed.size;
-    find('noun-total-count').textContent = t('completedOf', nouns.length);
-    find('noun-coverage').max = nouns.length;
+    find('noun-total-count').textContent = t('completedOf', total);
+    find('noun-coverage').max = total;
     find('noun-coverage').value = completed.size;
     find('noun-clean-count').textContent = [...completed].filter(id => accuracy.get(id) === 'clean').length;
   }
@@ -1362,6 +1377,12 @@ function createCaseExercise(t, language) {
     render();
     body.querySelector('input:not([readonly])').focus();
     save();
+  });
+
+  skip.addEventListener('click', () => {
+    if (skip.hidden) return;
+    skipped.add(draft.id);
+    form.requestSubmit();
   });
 
   form.addEventListener('submit', event => {
